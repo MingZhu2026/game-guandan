@@ -38,7 +38,7 @@ with sync_playwright() as p:
   click('resume')
   assert page.evaluate("g.seed==='7324140'")
   for j in range(120):
-   page.wait_for_function("myTurn()||g.phase==='end'")
+   page.wait_for_function("myTurn()||(!settling&&g.phase==='end')")
    if page.evaluate("g.phase==='end'"):break
    page.evaluate("""()=>{const click=a=>document.querySelector('[data-act="'+a+'"]').click();click('hint');click('select');click(sel.length?'play':'pass');if(modal.open)click('as0')}""")
   assert page.evaluate("g.phase==='end'"),errors

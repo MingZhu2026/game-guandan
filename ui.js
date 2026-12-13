@@ -189,6 +189,106 @@ function openBox(title, body) {
   if (!modal.open) modal.showModal();
   modal.scrollTop = 0;
 }
+let lotus = read("lotus") ?? true,
+  settling = false;
+function pond() {
+  const flower = Array.from(
+    { length: 12 },
+    (_, i) =>
+      '<path transform="rotate(' +
+      i * 30 +
+      ')" d="M0 0Q-33 -22 0 -67Q33 -22 0 0" fill="url(#pink)" stroke="#fff3dd"/>',
+  ).join("");
+  const leaves = Array.from(
+    { length: 16 },
+    (_, i) =>
+      '<path transform="rotate(' +
+      i * 22 +
+      ')" d="M0 0Q-6 -40 0 -87" stroke="#f7eac4" opacity=".25" fill="none"/>',
+  ).join("");
+  return `<svg class="scene" preserveAspectRatio="xMidYMid slice" viewBox="0 0 1200 750" aria-hidden="true">
+ <defs>
+ <linearGradient id="water" x2=".35" y2="1"><stop stop-color="#fbf2dd"/><stop offset=".56" stop-color="#cce5d6"/><stop offset="1" stop-color="#79b7ac"/></linearGradient>
+ <linearGradient id="pink" x2="0" y2="1"><stop stop-color="#dc7580"/><stop offset=".76" stop-color="#fff4df"/></linearGradient>
+ <radialGradient id="jade"><stop stop-color="#8db899"/><stop offset="1" stop-color="#337970"/></radialGradient>
+ <g id="leaf"><path fill="url(#jade)" d="M0 0L0 -89A89 89 0 1 1 -34 -82Z"/>${leaves}</g>
+ <g id="bloom">${flower}<g transform="scale(.65) rotate(15)">${flower}</g><circle r="12" fill="#dd9539" stroke="#ffdc76" stroke-width="6"/></g>
+ <g id="pads"><use href="#leaf" transform="rotate(60)"/><use href="#leaf" transform="translate(134 52) scale(.8) rotate(102)"/><use href="#leaf" transform="translate(70 -83) scale(.55) rotate(-60)"/><use href="#bloom" x="55" y="-14"/></g>
+ </defs><path fill="url(#water)" d="M0 0H1200V750H0Z"/>
+ ${[
+   [-5, 522],
+   [480, 643],
+   [1040, 102],
+   [1045, 498],
+   [220, 135],
+ ]
+   .map(([x, y]) =>
+     [1, 2, 3, 5]
+       .map(
+         (j) =>
+           '<ellipse cx="' +
+           x +
+           '" cy="' +
+           y +
+           '" rx="' +
+           j * 66 +
+           '" ry="' +
+           j * 23 +
+           '" fill="none" stroke="#fff8db" opacity=".55"/>',
+       )
+       .join(""),
+   )
+   .join("")}
+ <g opacity=".92"><use href="#pads" transform="translate(10 145) rotate(-25)"/><use href="#pads" transform="translate(1200 85) rotate(127) scale(1.35)"/><use href="#pads" transform="translate(0 691) scale(1.27) rotate(-14)"/><use href="#pads" transform="translate(1180 620) scale(1.6) rotate(155)"/><use href="#pads" transform="translate(470 735) scale(.8) rotate(-80)"/></g>
+ </svg>`;
+}
+// Only the most recent decision per seat survives a second lap of the table.
+function plays() {
+  const latest = [];
+  for (let i = g.events.length - 1; i >= 0; i--) {
+    const e = g.events[i];
+    if (
+      e.phase !== "play" ||
+      (e.relay !== undefined && (!settling || i !== g.events.length - 1))
+    )
+      break;
+    latest[e.seat] ??= e;
+  }
+  const high = settling && g.phase !== "end" ? g.events.at(-1).top : g.top;
+  return latest
+    .map(({ seat, a }) => {
+      const leading = seat === high?.seat;
+      return (
+        '<div data-seat="' +
+        seat +
+        '" class="move m' +
+        seat +
+        (leading ? " high" : "") +
+        '">' +
+        (a.t === "pass"
+          ? '<span class="passed">' + t("Pass", "过牌") + "</span>"
+          : display(a) + "<b>" + (leading ? "◆ " : "") + desc(a) + "</b>") +
+        "</div>"
+      );
+    })
+    .join("");
+}
+function afterPlay() {
+  const e = g.events.at(-1);
+  if (e.relay === undefined && g.phase !== "end") return tick();
+  settling = true;
+  draw();
+  function release() {
+    if (modal.open) {
+      timer = setTimeout(release, 200);
+      return;
+    }
+    settling = false;
+    tick();
+  }
+  timer = setTimeout(release, fast ? 850 : 1750);
+}
+
 function scene() {
   let trees = "";
   for (let i = 0; i < 65; i++) {
@@ -229,14 +329,18 @@ function avatar(i) {
     "</text></svg>"
   );
 }
+function themeButton() {
+  return btn("theme", lotus ? t("☾ Night", "☾ 夜景") : t("✿ Lotus", "✿ 荷塘"));
+}
 function head() {
   return (
-    "<nav><strong>☾　" +
-    t("Moonrise", "月下掼蛋") +
+    "<nav><strong>" +
+    (lotus ? t("✿  Lotus", "✿  荷塘掼蛋") : t("☾  Moonrise", "☾  月下掼蛋")) +
     "</strong><div>" +
     (g
       ? btn("log", t("History", "记录"))
       : btn("archive", t("Review", "复盘"))) +
+    (!g ? themeButton() : "") +
     btn("rules", t("Rules", "规则")) +
     btn("lang", zh ? "EN" : "中") +
     btn(
@@ -254,7 +358,7 @@ const difficulty = (i) =>
 function home() {
   return (
     '<div class="home"><div class="hero"><small>✦　' +
-    t("掼 蛋", "M O O N R I S E") +
+    t("掼 蛋", lotus ? "L O T U S" : "M O O N R I S E") +
     "　✦</small><h1>" +
     t("Guandan", "掼 蛋") +
     "</h1><p>" +
@@ -359,7 +463,7 @@ function seatBox(i) {
   return (
     '<div class="seat p' +
     i +
-    (g.turn === i && g.phase !== "end" ? " active" : "") +
+    (!settling && g.turn === i && g.phase !== "end" ? " active" : "") +
     '">' +
     avatar(i) +
     "<div>" +
@@ -380,7 +484,7 @@ function display(a) {
     "</div>"
   );
 }
-const myTurn = () => g && g.phase !== "end" && g.turn === 0;
+const myTurn = () => !settling && g && g.phase !== "end" && g.turn === 0;
 function table() {
   const last = g.events.at(-1),
     me = myTurn(),
@@ -404,18 +508,15 @@ function table() {
     : g.exempt
       ? t("Tribute waived", "抗贡")
       : t("Opening play", "首出");
-  if (top)
-    msg = g.events
-      .slice(-4)
-      .map(
-        (e) =>
-          "<span>" +
-          player(e.seat) +
-          " " +
-          (e.a.t === "pass" ? t("passed", "过") : names(e.a.cards)) +
-          "</span>",
-      )
-      .join("");
+  if (settling)
+    info = end
+      ? t("Deal complete", "本局结束")
+      : player(g.turn) + t(" leads next", "下轮领出");
+  if (!settling && last?.relay !== undefined)
+    msg =
+      last.top.seat === g.turn
+        ? t("Won the round", "赢得本轮")
+        : t("Partner takes the lead", "搭档接风");
   const options = me && sel.length ? G.choices(G.view(g), sel) : [];
   let status = sel.length
     ? options.length
@@ -455,13 +556,15 @@ function table() {
     rank(g.l) +
     ' ✦</span></div><div class="felt">' +
     [1, 2, 3].map(seatBox).join("") +
-    '<div class="center"><strong>' +
-    info +
-    "</strong>" +
-    (top ? display(top) : '<div class="seal">月</div>') +
-    '<small class="trail">' +
-    msg +
-    "</small></div></div>" +
+    plays() +
+    (!top && !settling
+      ? '<div class="center"><strong>' +
+        info +
+        "</strong><small>" +
+        msg +
+        "</small></div>"
+      : "") +
+    "</div>" +
     '<div class="rack"><div class="line"><span>' +
     player(0) +
     " · " +
@@ -474,24 +577,27 @@ function table() {
     '</div><div class="hand">' +
     hand() +
     "</div><footer>" +
-    (end
-      ? btn("result", t("Results", "结算"), "gold")
-      : me
-        ? btn("hint", t("Hint", "建议")) +
-          btn("clear", t("Clear", "重选")) +
-          (top ? btn("pass", t("Pass", "过牌")) : "") +
-          btn("play", action(g.phase), "gold")
-        : "<span>" +
-          player(g.turn) +
-          t(" is thinking…", "思考中…") +
-          "</span>") +
+    (settling
+      ? "<b>" + info + "</b>"
+      : end
+        ? btn("result", t("Results", "结算"), "gold")
+        : me
+          ? btn("hint", t("Hint", "建议")) +
+            btn("clear", t("Clear", "重选")) +
+            (top ? btn("pass", t("Pass", "过牌")) : "") +
+            btn("play", action(g.phase), "gold")
+          : "<span>" +
+            player(g.turn) +
+            t(" is thinking…", "思考中…") +
+            "</span>") +
     "</footer></div></div>"
   );
 }
 function draw() {
   document.documentElement.lang = zh ? "zh-CN" : "en";
   app.className = g ? "playing" : "";
-  app.innerHTML = scene() + head() + (g ? table() : home());
+  document.body.classList.toggle("lotus", lotus);
+  app.innerHTML = (lotus ? pond() : scene()) + head() + (g ? table() : home());
 }
 function report(r) {
   const x = r.result;
@@ -567,7 +673,7 @@ function tick() {
     }
     G.step(g);
     tone(g.events.at(-1).a.t === "pass" ? 240 : 400);
-    tick();
+    afterPlay();
   }
   timer = setTimeout(run, fast ? 310 : 900);
 }
@@ -576,7 +682,7 @@ function commit(a) {
   G.act(g, a);
   sel = [];
   tone();
-  tick();
+  afterPlay();
 }
 function historyBox() {
   openBox(
@@ -838,6 +944,11 @@ document.onclick = (e) => {
     sel = [];
     tick();
   }
+  if (id === "theme") {
+    lotus = !lotus;
+    write("lotus", lotus);
+    draw();
+  }
   if (id === "menu")
     openBox(
       t("Table", "牌桌"),
@@ -848,10 +959,12 @@ document.onclick = (e) => {
         [2, 3, 1]
           .map((i) => player(i) + " · " + difficulty(g.bots[i]))
           .join("<br>") +
+        themeButton() +
         btn("home", t("Back to lobby", "返回大厅"), "full gold"),
     );
   if (id === "home") {
     clearTimeout(timer);
+    settling = false;
     save();
     g = null;
     draft.seed = rand();

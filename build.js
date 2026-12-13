@@ -12,5 +12,5 @@ const rules = ["BRIEF.md", "BRIEF.zh-CN.md"].map((f) =>
 );
 fs.writeFileSync(
   "index.html",
-  `<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>掼蛋 · Moonrise</title><style>${read("style.css")}</style><body><main></main><dialog></dialog><div role="status" id="toast"></div><script>const rules=${JSON.stringify(rules)};\n${read("engine.js")}\n${read("ui.js")}</script></body></html>`,
+  `<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>掼蛋 · Guandan</title><style>${read("style.css")}</style><body><main></main><dialog></dialog><div role="status" id="toast"></div><script>const rules=${JSON.stringify(rules)};\n${read("engine.js")}\n${read("ui.js")}</script></body></html>`,
 );
