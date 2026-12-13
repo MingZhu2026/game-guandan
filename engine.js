@@ -591,6 +591,7 @@ const G = (() => {
     moves,
     choices,
     policy,
+    plan,
     step,
     act,
     advance,
