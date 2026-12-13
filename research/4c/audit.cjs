@@ -1,4 +1,6 @@
-const G = require("./play.cjs")(JSON.parse(require("fs").readFileSync(process.argv[2])).weights),
+const G = require("./play.cjs")(
+    JSON.parse(require("fs").readFileSync(process.argv[2])).weights,
+  ),
   assert = require("node:assert/strict");
 let hidden = 0,
   leads = 0,
@@ -51,6 +53,10 @@ for (let i = 1; i <= 30; i++) {
       if (alt) {
         opportunities++;
         if (!complete(rest(d.a))) {
+          if (!example)
+            console.error(
+              JSON.stringify({ v, control: require("../../engine").policy(v) }),
+            );
           missed++;
           example ??= {
             seed,
