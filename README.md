@@ -1,5 +1,7 @@
 # Guandan · 荷塘掼蛋
 
+[Play Guandan online · 在线玩掼蛋](https://mingzhu2026.github.io/game-guandan/)
+
 Lotus is the default. Switch to Moonrise from the lobby or table menu. Cards and passes stay beside each seat until replaced by that seat’s next action or until the round ends. The diamond marks the current highest play. After the closing pass, all four positions pause briefly before clearing.
 
 Open index.html in a browser. Choose English with EN. No network or installation is needed. You sit at the bottom with Lin opposite. The gold heart marks the active wild rank. Tap exposed card corners, then Play. If a selection has several legal meanings, choose one to commit it. Hint selects cards only if requested.
