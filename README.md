@@ -11,3 +11,14 @@ Try seed 1000089. Select the wild 2♥, both 7s and both 9s, then choose the tri
 Run `node build.js` to regenerate the standalone HTML. Run `node test.js` for rules, conservation, deterministic action replay and scoring. Run `python browser_test.py` with Playwright and Chromium for the offline interaction checks. Run `node bench.js > results.jsonl` to repeat the paired simulation. Node 24 was used. No runtime dependencies.
 
 Draft 2 is preserved in BRIEF.md and BRIEF.zh-CN.md. When teammates finish first and second, the two remaining seats both pay tribute. Their display order is seat order. An isolated wild plays at face value, two unaccompanied wild hearts form a level pair, and a matching joker pair can accompany a triple. Computer players sample representative card choices for each shape. A human may select specific physical copies. Strong play is a heuristic and still needs human review.
+
+## Hard strategy · v0.3
+
+Hard and the advisor reserve wild hearts for bombs, including straight flushes. Going out, blocking a near finish or having no other lead can justify using one elsewhere. Hard also protects natural groups and looks for a one-play finish after taking control. Saved computer explanations stay attached to the original moves. New decisions use the current policy.
+
+To compare with the previous engine in the Git checkout, run the following.
+
+```sh
+git show d94c383:engine.js > /tmp/gd-old.cjs
+node compare.js 250 gd-reserve-v1 /tmp/gd-old.cjs > paired.jsonl
+```

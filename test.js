@@ -134,3 +134,67 @@ console.log({ deals, count });
   assert.equal(g.turn, 1);
   assert.equal(g.phase, "play");
 }
+
+// Two independent player-perspective positions from deal 2 of 6663900.
+{
+  const first = {
+    phase: "play",
+    turn: 2,
+    active: 0,
+    levels: [3, 2],
+    l: 3,
+    counts: [20, 20, 17, 9],
+    hand: [40, 94, 51, 104, 37, 65, 63, 62, 87, 20, 74, 7, 45, 99, 32, 19, 84],
+    top: {
+      t: "pair",
+      r: 13,
+      cards: [50, 91],
+      as: [],
+      extra: 0,
+      s: -1,
+      b: 0,
+      p: 13,
+      seat: 1,
+    },
+  };
+  const second = {
+    ...first,
+    hand: first.hand.filter((c) => c !== 40 && c !== 51),
+    counts: [20, 20, 15, 9],
+    top: null,
+  };
+  const pass = G.policy(first),
+    lead = G.policy(second);
+  assert.equal(pass.a.t, "pass");
+  assert.equal(pass.reserve.bomb.b, 6);
+  assert.deepEqual(lead.a.cards, [84]);
+  assert.equal(lead.reason, "reserve");
+  for (const cards of [
+    [45, 99, 32, 19],
+    [87, 20, 74, 7],
+    [104, 37, 65, 94],
+  ]) {
+    assert(
+      G.moves(
+        second.hand.filter((c) => !lead.a.cards.includes(c)),
+        3,
+      ).some(
+        (a) =>
+          a.b &&
+          a.cards.length === 4 &&
+          cards.every((c) => a.cards.includes(c)),
+      ),
+    );
+  }
+  const out = G.policy({ ...first, hand: [40, 51] });
+  assert.equal(out.reason, "finish");
+  assert.equal(out.a.r, 14);
+  assert.equal(
+    G.policy({ ...first, hand: [40, 51, 84], counts: [20, 1, 3, 9] }).reason,
+    "wildStop",
+  );
+  assert.equal(
+    G.policy({ ...first, top: { ...first.top, seat: 0 } }).a.t,
+    "pass",
+  );
+}

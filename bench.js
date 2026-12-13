@@ -5,7 +5,7 @@ for (let d of [2, 1]) {
   for (let j = 0; j < 250; j++)
     for (let side = 0; side < 2; side++) {
       const g = G.simulate(
-        "gd-v1-" + d + "-" + j,
+        "gd-reserve-adjacent-" + d + "-" + j,
         [0, 1, 2, 3].map((i) => (i % 2 === side ? d : d - 1)),
       );
       if (g.result.win === side) wins[side]++;

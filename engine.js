@@ -262,6 +262,17 @@ const G = (() => {
     hand.forEach((c) => freq[rank(c)]++);
     const ally = top && top.seat === partner;
     const lastTry = v.levels[v.active] === 16;
+    // Value physical wild hearts, including when played at face value.
+    const wilds = hand.filter((c) => wild(c, l)).length;
+    const hasReserve = d === 2 && v.phase === "play" && wilds > 0;
+    const natural = freq.slice();
+    natural[l] -= wilds;
+    const ordinary = all.some(
+      (a) => a.cards.length && !a.b && !a.cards.some((c) => wild(c, l)),
+    );
+    const emergency = threat && top && !ally;
+    const holdWild =
+      hasReserve && !emergency && (top || ordinary || all.some((a) => a.b));
     function rate(a) {
       const n = a.cards.length;
       if (d === 0) return [random(), "random"];
@@ -274,26 +285,89 @@ const G = (() => {
       if (n === hand.length) return [1000, "finish"];
       if (!n) return [d === 2 && ally ? 500 : 0, ally ? "yield" : "save"];
       if (d === 1) return [25 + n * 3 - a.p - (a.b ? 15 : 0), "simple"];
-      const broken = a.cards.filter(
-        (c) =>
-          freq[rank(c)] >= 4 &&
-          a.cards.filter((k) => rank(k) === rank(c)).length < 4,
-      ).length;
-      const cost = broken * 18 + a.as.length * 7 + (a.b ? 48 : 0);
+      const used = a.cards.filter((c) => wild(c, l)).length;
       if (ally) return [-100, "overtake"];
-      if (threat && top) return [100 + (lastTry ? 3 : 1) * a.p - cost, "block"];
+      // Keep a wild for bombs unless going out, blocking an imminent finish
+      // or left with no alternative on lead. A pass is a legal alternative.
+      if (used && !a.b && holdWild) return [-300, "wildCost"];
+      const rest = hand.length - n;
+      if (
+        rest <= 6 &&
+        (a.b || !top) &&
+        moves(
+          hand.filter((c) => !a.cards.includes(c)),
+          l,
+          null,
+          true,
+        ).length
+      )
+        return [220 + (a.b ? 30 : 0) + a.p, "setup"];
+      let damage = 0;
+      for (const c of a.cards) {
+        if (wild(c, l)) continue;
+        const r = rank(c);
+        const size = natural[r];
+        if (a.t === "bomb" && r === a.r) continue;
+        if (size >= 4) damage += 28;
+        else if (size === 3 && wilds && r <= 14) damage += 14;
+        else if (size === 2 && wilds === 2 && r <= 14) damage += 5;
+        else if (size > 1 && a.t === "one") damage += 6;
+      }
+      if (emergency) {
+        return [
+          125 +
+            (lastTry ? 3 : 1) * a.p -
+            damage * 0.5 -
+            (a.b ? 14 : 0) -
+            (a.b ? 0 : used * 55),
+          used && !a.b ? "wildStop" : "block",
+        ];
+      }
+      if (a.b) {
+        const take = top && top.seat % 2 !== turn % 2 && counts[top.seat] <= 5;
+        return [
+          (take ? 52 : top ? -12 : 8) -
+            damage -
+            a.b * 0.85 -
+            a.p * 0.25 -
+            used * 2,
+          take ? "bombStop" : "bomb",
+        ];
+      }
       if (!top && counts[partner] === n && n <= 3)
-        return [90 - a.p - cost, "feed"];
+        return [90 - a.p - damage * 2, "feed"];
       return [
-        22 + 5 * n - a.p - cost,
-        cost ? "spend" : n > 1 ? "group" : "low",
+        22 + 5 * n - a.p - damage,
+        damage ? "split" : n > 1 ? "group" : "low",
       ];
     }
     let scored = all
       .map((a) => ({ a, rate: rate(a) }))
       .sort((x, y) => y.rate[0] - x.rate[0]);
     let [best, alt] = scored;
+    if (
+      holdWild &&
+      !best.a.b &&
+      !best.a.cards.some((c) => wild(c, l)) &&
+      scored.some((x) => x.rate[1] === "wildCost") &&
+      ["low", "group", "save"].includes(best.rate[1])
+    )
+      best.rate[1] = "reserve";
+    // Record the actual rejected substitute and a concrete remaining bomb
+    // for review without disclosing another seat's cards during play.
+    let reserve;
+    if (best.rate[1] === "reserve") {
+      const left = hand.filter((c) => !best.a.cards.includes(c));
+      const bomb = moves(left, l)
+        .filter((a) => a.b && a.as.length)
+        .sort((a, b) => b.b - a.b || b.p - a.p)[0];
+      reserve = { wilds, bomb };
+      alt = scored
+        .filter((x) => x.rate[1] === "wildCost")
+        .sort((x, y) => y.a.cards.length - x.a.cards.length)[0];
+    }
     return {
+      reserve,
       a: best.a,
       reason: scored.length === 1 ? "forced" : best.rate[1],
       alt: alt?.a,

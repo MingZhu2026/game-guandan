@@ -147,6 +147,34 @@ const explain = (k) =>
       "Shed a group while favoring low ranks and preserving bombs.",
       "成组走牌，优先小牌，保留炸弹。",
     ),
+    reserve: t(
+      "Keep the wild heart available for bombs. A cheaper play or a pass avoids using it now.",
+      "保留逢人配，优先组炸弹。此时可以过牌或用普通牌。",
+    ),
+    wildCost: t(
+      "This ordinary play would spend a wild heart and reduce future bomb options.",
+      "这手普通牌会用掉逢人配，减少之后组炸弹的机会。",
+    ),
+    wildStop: t(
+      "A rival has at most two cards left. Spend the wild to contest the lead before they go out.",
+      "有对手只剩一两张牌，破例用逢人配争夺牌权。",
+    ),
+    setup: t(
+      "The remaining hand can go out in one play if we get the lead again.",
+      "剩余手牌可以一次出完，但还需要再次获得出牌机会。",
+    ),
+    bombStop: t(
+      "Bomb to take control from a rival with five or fewer cards. They may still counter.",
+      "对方余牌不超过五张，用炸弹抢回牌权，但仍可能被反压。",
+    ),
+    bomb: t(
+      "This uses a bomb. Prefer the least costly one and keep stronger options in reserve.",
+      "此牌会消耗炸弹，尽量用较小代价保留更强的牌。",
+    ),
+    split: t(
+      "This breaks up a group that could be useful later.",
+      "需要拆开可能留到后面使用的组合。",
+    ),
     spend: t(
       "This spends a wild, a bomb or part of a bomb. Weigh that cost against gaining control.",
       "这会消耗逢人配、炸弹或拆炸，需要权衡牌权。",
@@ -724,6 +752,12 @@ function why(d) {
     moveText(d.a) +
     "</p><p>" +
     explain(d.reason) +
+    (d.reserve?.bomb
+      ? "<br>" +
+        t("One bomb still available", "保留的炸弹示例") +
+        " · " +
+        moveText(d.reserve.bomb)
+      : "") +
     "</p>" +
     (d.alt
       ? "<hr><small>" +
