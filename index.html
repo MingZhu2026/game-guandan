@@ -1,0 +1,2572 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>掼蛋 · Guandan</title><style>* {
+  box-sizing: border-box;
+}
+:root {
+  color-scheme: dark;
+  --gold: #ffda97;
+  --line: #f5d7b532;
+  --cw: clamp(58px, 7.8vw, 96px);
+  font-family: system-ui, "Noto Sans CJK SC", sans-serif;
+  background: #142335;
+  color: #fff5df;
+}
+body,
+h1,
+h2,
+p {
+  margin: 0;
+}
+main {
+  position: relative;
+  isolation: isolate;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+.scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -2;
+}
+.playing:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#10182cc9, #16172a89, #0c1b30fa);
+  z-index: -1;
+}
+button,
+select,
+input {
+  font: inherit;
+  color: inherit;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 17px;
+  background: #ffffff0d;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+select,
+option,
+input {
+  background: #1c2138;
+}
+button:hover {
+  background: #ffffff20;
+}
+button:active {
+  transform: translateY(1px);
+}
+nav,
+nav div,
+label,
+header,
+.scores,
+.line,
+footer,
+.filters,
+.seat,
+.row,
+.pile {
+  display: flex;
+  align-items: center;
+}
+nav,
+header,
+.scores,
+.line,
+.filters {
+  justify-content: space-between;
+}
+nav {
+  padding: 14px 4vw;
+  border-bottom: 1px solid var(--line);
+  background: #11193488;
+}
+nav strong {
+  font:
+    700 24px Georgia,
+    serif;
+  color: var(--gold);
+  white-space: nowrap;
+}
+nav button,
+.line button,
+.icon {
+  background: none;
+  border: 0;
+  padding: 9px 13px;
+}
+nav div {
+  gap: 4px;
+}
+.home {
+  display: grid;
+  grid-template-columns: 55% 45%;
+  align-items: center;
+  flex: 1;
+  padding: 4vh 5vw 7vh;
+}
+.hero {
+  text-align: center;
+  color: #351e30;
+  margin: -15vh 10% 0 0;
+  font-family: Georgia, serif;
+}
+h1 {
+  font-size: clamp(68px, 9vw, 150px);
+  line-height: 1.3;
+  letter-spacing: -0.06em;
+  text-shadow: 0 2px 20px #ffdda1;
+}
+.hero p {
+  color: #fff7e4;
+  text-shadow:
+    0 1px 8px #160b21,
+    0 1px 3px #150923;
+  font-size: 18px;
+  letter-spacing: 1px;
+}
+section,
+dialog {
+  width: min(100%, 420px);
+  border: 1px solid #f5cf9161;
+  background: linear-gradient(135deg, #302938f7, #161f35fa);
+  box-shadow: 0 20px 70px #0c102666;
+  border-radius: 26px;
+  padding: 30px;
+  margin: auto;
+  color: inherit;
+}
+h2,
+h3,
+header b {
+  font:
+    600 23px Georgia,
+    serif;
+  color: var(--gold);
+}
+h2 {
+  margin: 8px 0 14px;
+}
+label {
+  gap: 14px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line);
+}
+label b {
+  flex: 1;
+}
+small {
+  display: block;
+  font-size: 13px;
+  font-weight: 400;
+  color: #ded2ca;
+}
+label input {
+  margin-left: auto;
+  width: 128px;
+}
+.avatar {
+  width: 49px;
+  flex-shrink: 0;
+}
+.full {
+  width: 100%;
+  margin-top: 12px;
+}
+.gold,
+.gold:hover {
+  background: linear-gradient(#ffe3a5, #edb46e);
+  color: #382032;
+  font-weight: bold;
+  border-color: #ffe3a5;
+  box-shadow: 0 3px 0 #ad6d49;
+}
+section > .gold {
+  padding: 14px;
+  margin: 18px 0 3px;
+}
+.board {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.scores {
+  margin: 12px auto;
+  padding: 10px 25px;
+  gap: 4vw;
+  border: 1px solid var(--line);
+  border-radius: 30px;
+  background: #181d32ce;
+}
+.lit,
+.line b {
+  color: var(--gold);
+}
+.felt {
+  flex: 1;
+  min-height: 302px;
+  width: min(94%, 1120px);
+  margin: auto;
+  position: relative;
+}
+.felt:before {
+  content: "";
+  position: absolute;
+  inset: 34px 6% 12px;
+  border-radius: 180px;
+  border: 1px solid #efcb8f70;
+  outline: 1px solid #efcb8f33;
+  outline-offset: 5px;
+  background: radial-gradient(ellipse, #343553db, #172438f0);
+  box-shadow: inset 0 0 55px #050e24b3;
+}
+.seat {
+  position: absolute;
+  gap: 10px;
+  background: #191e32;
+  border: 1px solid #ffffff30;
+  padding: 6px 16px 6px 6px;
+  border-radius: 45px;
+  font-weight: bold;
+}
+.seat.active {
+  border-color: var(--gold);
+  box-shadow: 0 0 18px #ffcf8044;
+}
+.p2 {
+  left: 50%;
+  transform: translateX(-50%);
+  top: 4px;
+}
+.p1,
+.p3 {
+  top: 52%;
+  transform: translateY(-50%);
+}
+.p1 {
+  right: 0;
+}
+.p3 {
+  left: 0;
+}
+.center {
+  position: absolute;
+  inset: 62px 15% 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 13px;
+  text-align: center;
+  font-size: 19px;
+}
+.seal {
+  border: 2px solid var(--line);
+  outline: 1px solid var(--line);
+  outline-offset: 5px;
+  color: #ecd4ac77;
+  font: 48px serif;
+  border-radius: 50%;
+  padding: 15px;
+}
+.rack {
+  padding: 0 1.5vw 14px;
+}
+.line {
+  max-width: 1024px;
+  margin: auto auto 10px;
+  font-size: 15px;
+}
+.row,
+.pile {
+  justify-content: center;
+  --step: min(
+    calc(var(--cw) * 0.88),
+    calc((96vw - var(--cw)) / max(1, var(--n) - 1))
+  );
+}
+.pile {
+  --cw: clamp(46px, 6vw, 74px);
+  --step: min(
+    calc(var(--cw) * 0.62),
+    calc((55vw - var(--cw)) / max(1, var(--n) - 1))
+  );
+  animation: lay 0.25s ease-out;
+}
+@keyframes lay {
+  from {
+    opacity: 0.2;
+    transform: translateY(-12px);
+  }
+}
+.card {
+  display: block;
+  background: linear-gradient(135deg, #fffdf6, #f3e7d6);
+  color: #1e2439;
+  flex: none;
+  width: var(--cw);
+  height: calc(var(--cw) * 1.39);
+  position: relative;
+  border: 1px solid #d5c6ac;
+  border-radius: 8px;
+  padding: 0;
+  box-shadow: -2px 2px 6px #10132745;
+  user-select: none;
+  font:
+    bold calc(var(--cw) * 0.235)/1 Georgia,
+    serif;
+}
+.card:not(:last-child) {
+  margin-right: calc(var(--step) - var(--cw));
+}
+.card.red {
+  color: #bb303e;
+}
+.card.level {
+  background: #ffe4a6;
+}
+.card.wild {
+  background: #ffbb88;
+  box-shadow: inset 0 4px #e55235;
+}
+.card b {
+  position: absolute;
+  left: 5%;
+  top: 6%;
+  min-width: 23%;
+}
+.card i {
+  display: block;
+  font-style: normal;
+  font-size: 1.07em;
+}
+.card em {
+  position: absolute;
+  right: 5%;
+  bottom: 2%;
+  font-style: normal;
+  font-size: 2.5em;
+}
+button.card:hover {
+  background: #fff2ba;
+}
+.card.chosen,
+.card.chosen:hover {
+  transform: translateY(-14px);
+  background: #ffdc8d;
+  box-shadow: inset 0 0 0 3px #ff9e5a;
+}
+.row + .row {
+  margin-top: calc(-0.39 * var(--cw));
+}
+footer {
+  justify-content: center;
+  gap: 12px;
+  margin-top: 13px;
+  min-height: 50px;
+}
+footer button {
+  min-width: 84px;
+}
+footer .gold {
+  min-width: 138px;
+}
+dialog {
+  padding: 0;
+  width: min(94vw, 520px);
+  max-height: 88svh;
+}
+dialog::backdrop {
+  background: #081023aa;
+  backdrop-filter: blur(6px);
+}
+header {
+  padding: 9px 16px 9px 23px;
+  background: #252339;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.icon {
+  font-size: 24px;
+}
+article {
+  padding: 12px 23px 24px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+article p,
+details {
+  margin: 12px 0;
+}
+summary {
+  cursor: pointer;
+  color: var(--gold);
+}
+hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+.filters {
+  margin: 8px 0;
+  gap: 5px;
+}
+.filters select,
+.filters input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 3px;
+}
+#toast:not(:empty) {
+  position: fixed;
+  bottom: 100px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 10px 20px;
+  border-radius: 15px;
+  background: #ffe7b8;
+  color: #331e29;
+  pointer-events: none;
+  text-align: center;
+  width: max-content;
+  max-width: 92vw;
+  z-index: 4;
+}
+@media (max-width: 900px) {
+  :root {
+    --cw: 64px;
+  }
+  .seat {
+    padding: 5px 10px;
+  }
+  .avatar {
+    width: 38px;
+  }
+  .home {
+    padding: 3vh 2vw;
+  }
+  .hero {
+    margin-right: 0;
+  }
+  .hero h1 {
+    font-size: 65px;
+  }
+}
+@media (max-width: 700px) {
+  :root {
+    --cw: clamp(46px, 13vw, 62px);
+  }
+  .home {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 17px;
+    padding: 18px 4vw 24px;
+  }
+  .hero {
+    margin: 0;
+    color: #ffdfa4;
+    text-shadow: 0 2px 8px #27182f;
+  }
+  .hero p {
+    font-size: 14px;
+  }
+  .hero h1 {
+    font-size: 56px;
+    text-shadow: 0 2px 10px #2c193a;
+  }
+  .home section {
+    margin: 0 auto;
+    padding: 16px 20px;
+  }
+  label {
+    padding: 9px 0;
+  }
+  label input {
+    width: 110px;
+  }
+  nav {
+    padding: 7px 2vw;
+  }
+  nav strong {
+    font-size: 17px;
+  }
+  nav div {
+    gap: 0;
+  }
+  nav button {
+    padding: 9px 6px;
+    font-size: 13px;
+  }
+  .scores {
+    width: 96%;
+    gap: 2px;
+    padding: 8px 12px;
+    font-size: 13px;
+    margin: 7px auto;
+  }
+  .felt {
+    min-height: 246px;
+    width: 98%;
+  }
+  .felt:before {
+    inset: 24px 4% 7px;
+    border-radius: 75px;
+  }
+  .seat {
+    font-size: 13px;
+    gap: 3px;
+    padding: 4px 7px;
+  }
+  .seat small {
+    font-size: 11px;
+  }
+  .p1,
+  .p3 {
+    flex-direction: column;
+    border-radius: 18px;
+    min-width: 49px;
+    text-align: center;
+    padding: 5px 4px;
+  }
+  .avatar {
+    width: 34px;
+  }
+  .center {
+    inset: 50px 17% 8px;
+    gap: 10px;
+    font-size: 14px;
+  }
+  .pile {
+    --cw: 42px;
+    --step: min(27px, calc((63vw - var(--cw)) / max(1, var(--n) - 1)));
+  }
+  .pile .card em {
+    font-size: 2em;
+  }
+  .center small {
+    font-size: 11px;
+  }
+  .line {
+    font-size: 13px;
+    margin: 0 auto 9px;
+  }
+  .line button {
+    padding: 8px;
+  }
+  .rack {
+    padding-bottom: 9px;
+  }
+  footer {
+    gap: 7px;
+    margin-top: 8px;
+  }
+  footer button,
+  footer .gold {
+    padding: 11px 13px;
+    min-width: 0;
+  }
+  .card.chosen {
+    transform: translateY(-10px);
+  }
+  article {
+    padding: 10px 14px 22px;
+  }
+}
+@media (max-width: 360px) {
+  nav strong {
+    font-size: 14px;
+  }
+  nav button {
+    padding: 7px 4px;
+  }
+  .scores {
+    font-size: 12px;
+  }
+  footer {
+    gap: 4px;
+  }
+  footer button {
+    padding: 10px;
+  }
+  .line {
+    font-size: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+.hero small {
+  color: inherit;
+  font-weight: bold;
+}
+.trail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.trail span {
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: #12193185;
+  letter-spacing: 0.3px;
+}
+.trail span:last-child {
+  color: #ffe3a5;
+}
+@media (max-width: 700px) {
+  .trail span {
+    padding: 2px 4px;
+  }
+  .trail {
+    max-height: 76px;
+    overflow: auto;
+  }
+}
+@media (max-width: 700px) {
+  main:not(.playing) .scene {
+    object-position: 10% center;
+  }
+  .hero p {
+    background: #16172a99;
+    border-radius: 16px;
+    padding: 3px 12px;
+  }
+}
+.felt {
+  min-height: 370px;
+  --edge: 142px;
+  --spaceX: min(27vw, 310px);
+}
+.move {
+  display: flex;
+  position: absolute;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  pointer-events: none;
+}
+.move > b,
+.passed {
+  border-radius: 20px;
+  padding: 4px 11px;
+  background: #0d182ecc;
+  color: #e6e7ed;
+  font-size: 13px;
+  line-height: 1.2;
+  text-align: center;
+  font-weight: 500;
+}
+.move.high > b {
+  background: #ffda97;
+  color: #412829;
+  font-weight: 700;
+}
+.move.high .card {
+  border-color: #d59639;
+  box-shadow:
+    0 0 0 1px #ffda97,
+    0 2px 6px #0003;
+}
+.passed {
+  padding: 8px 18px;
+  letter-spacing: 0.05em;
+  border: 1px solid #ffffff55;
+  font-weight: bold;
+}
+.m2,
+.m0 {
+  left: 50%;
+  transform: translateX(-50%);
+}
+.m2 {
+  top: 74px;
+}
+.m0 {
+  bottom: 12px;
+}
+.m1,
+.m3 {
+  top: 54%;
+  transform: translateY(-50%);
+  max-width: var(--spaceX);
+}
+.m1 {
+  right: var(--edge);
+}
+.m3 {
+  left: var(--edge);
+}
+.move .pile {
+  --cw: clamp(46px, 7vh, 66px);
+  --step: min(
+    calc(var(--cw) * 0.61),
+    calc((var(--spaceX) - var(--cw)) / max(1, var(--n) - 1))
+  );
+  animation: none;
+}
+.move .card:not(:last-child) em {
+  display: none;
+}
+.move .card {
+  background: #fffdf4;
+}
+.move .card.wild {
+  background: #ffbf97;
+}
+.move .card.level {
+  background: #ffe6ab;
+}
+.lotus {
+  --gold: #97432c;
+  --line: #235f532e;
+  color-scheme: light;
+  color: #163f3e;
+  background: #cee8db;
+}
+.lotus .playing:before {
+  background: #e6f6ed22;
+}
+.lotus nav,
+.lotus header {
+  background: #fffcf0d9;
+}
+.lotus section,
+.lotus dialog {
+  background: linear-gradient(130deg, #fffdf3, #edf5e9);
+  box-shadow: 0 18px 50px #244f452e;
+  border-color: #fffcdf;
+}
+.lotus .hero,
+.lotus .hero p,
+.lotus .hero h1 {
+  background: none;
+  color: #17554f;
+  text-shadow: 0 1px 10px #fffbeb;
+}
+.lotus .hero small {
+  color: #944b44;
+}
+.lotus small {
+  color: #45645e;
+}
+.lotus select,
+.lotus input,
+.lotus button:not(.card, .gold) {
+  background: #fffff47d;
+  color: #1a4b47;
+}
+.lotus nav button:not(.card, .gold) {
+  background: none;
+}
+.lotus .gold {
+  background: linear-gradient(#b74c43, #983e37);
+  color: #fff7dc;
+  box-shadow: 0 3px #742c25;
+  border-color: #ffbf99;
+}
+.lotus .scores,
+.lotus .seat {
+  background: #fffcee;
+  border-color: #84b2a1;
+  box-shadow: 0 4px 12px #153b3326;
+}
+.lotus .seat.active {
+  border-color: #a83f30;
+  box-shadow: 0 0 0 3px #ee8162;
+}
+.lotus .felt:before {
+  background: radial-gradient(ellipse, #458a78, #245957);
+  border-color: #f5efce;
+  outline-color: #498f80;
+  box-shadow:
+    inset 0 2px 24px #13333366,
+    0 5px 16px #356b6033;
+}
+.lotus .center,
+.lotus .center small {
+  color: #fffcee;
+}
+.lotus .move > b,
+.lotus .passed {
+  background: #124844;
+  color: #fffbe7;
+}
+.lotus .move.high > b {
+  background: #ffe199;
+  color: #553520;
+}
+.lotus .line b {
+  color: #6c2723;
+}
+.lotus .rack {
+  background: linear-gradient(transparent, #f8f6e4aa);
+}
+@media (max-width: 1050px) {
+  .felt {
+    --edge: 128px;
+    --spaceX: calc(45vw - 130px);
+  }
+  .move .pile {
+    --cw: 46px;
+  }
+}
+@media (max-width: 900px) {
+  .felt {
+    --edge: 112px;
+    --spaceX: calc(45vw - 116px);
+  }
+}
+@media (max-width: 700px) {
+  .felt {
+    --edge: 55px;
+    --spaceX: calc(48vw - 57px);
+    min-height: 290px;
+  }
+  .m2 {
+    top: 53px;
+  }
+  .m0 {
+    bottom: 5px;
+  }
+  .m1,
+  .m3 {
+    top: 55%;
+  }
+  .move {
+    gap: 3px;
+  }
+  .move .pile {
+    --cw: clamp(34px, 5.2vh, 43px);
+  }
+  .move > b,
+  .passed {
+    font-size: 11px;
+    padding: 3px 6px;
+  }
+  .passed {
+    padding: 6px 12px;
+  }
+  .m1 > b,
+  .m3 > b {
+    max-width: var(--spaceX);
+  }
+  .m1 .pile,
+  .m3 .pile {
+    --cw: min(42px, calc(var(--spaceX) / (1 + (var(--n) - 1) * 0.36)));
+  }
+  .move .card {
+    border-radius: 5px;
+  }
+  .m0,
+  .m2 {
+    --spaceX: 80vw;
+  }
+  .lotus .hero {
+    background: #fffbedcd;
+    padding: 10px 22px;
+    border-radius: 22px;
+  }
+  .lotus .line {
+    background: #fffbed9c;
+    border-radius: 10px;
+    padding-left: 7px;
+  }
+  .lotus nav {
+    padding-inline: 5px;
+  }
+}
+.move .card b {
+  font-size: max(10px, calc(var(--cw) * 0.25));
+}
+.move .card.wild:before {
+  content: "✦";
+  position: absolute;
+  bottom: 5%;
+  left: 5%;
+  font-size: 12px;
+}
+@media (min-width: 701px) {
+  .lotus .hero {
+    background: radial-gradient(ellipse, #fcf9e6e0, transparent 72%);
+    padding: 42px 0;
+  }
+  .lotus .hero p {
+    display: inline-block;
+    background: #fffcebcc;
+    padding: 6px 16px;
+    border-radius: 30px;
+  }
+  .lotus .line {
+    background: #fffbed99;
+    border-radius: 20px;
+    padding-left: 16px;
+  }
+}
+@media (max-width: 700px) {
+  .m1 .pile,
+  .m3 .pile {
+    --cw: min(42px, calc(var(--spaceX) / (1 + (var(--n) - 1) * 0.4)));
+  }
+  .move .card em {
+    font-size: 1.8em;
+  }
+  .move b i {
+    font-size: 1em;
+  }
+  .move .card {
+    border-radius: 4px;
+  }
+}
+</style><body><main></main><dialog></dialog><div role="status" id="toast"></div><script>const rules=["\n<h3>2.1 Deal and rank</h3><br><br>Two decks including jokers give 108 cards, 27 each, no bottom. Play counterclockwise. Randomize the opening leader. Both teams start at 2. Later deals use the updated level of the previous first finisher’s team. Rank high to low is big joker, small joker, level, then ace through 2 skipping the level. Suits are equal. The two hearts of the level rank may play naturally or represent any non-joker card, including in straight flushes and bombs. Sequences use natural rank order including the level. Ace can be low or high without wrapping.<br><br><h3>2.2 Plays and comparisons</h3><br><br>- Singles, pairs, triples, a triple plus a pair of another rank, five-card straights, three consecutive pairs and two consecutive triples. Ordinary plays beat only the same type. Compare triples in full houses and highest ranks in sequences. Jokers can play singly or as identical pairs and cannot join sequences.\n- Bombs ascend from four of a kind to five of a kind, five-card straight flush, six or more of a kind by length, then all four jokers. Bombs beat all ordinary plays. Compare equal-length rank bombs by rank and straight flushes by highest card. Ties cannot beat. Wild and natural combinations compare equally.<br><br><h3>2.3 Control, partner lead and advancement</h3><br><br>The leader must play. Others may beat or pass. Passing does not prevent a later response. Once every remaining player other than the last successful player passes in succession, that player leads again. If they went out unbeaten, their partner leads (接风). If both are out, the deal has ended.<br><br>Rank players by finishing order. Third place determines last place. Teammates finishing first and second earn a double victory. The first finisher’s team advances 3, 2 or 1 levels when the partner finishes second, third or last respectively. Cap at ace.<br><br><h3>Three attempts at ace</h3><br><br>Mark a team A1 when it reaches ace. A1, A2 and A3 indicate the first, second and third attempts. Ace remains the level rank and both aces of hearts are wild throughout. The deal that earns ace does not count as an attempt.<br><br>Count an attempt only when the deal is played at that team’s own ace level. Finishing first with the partner second or third wins the match immediately, including on A3. Every other result is a failure, including first and last. On failure follow A1 → A2 → A3 → 2 instead of applying ordinary advancement to that team. The third failure sends the team back to 2 and clears its counter. Reaching ace again starts at A1.<br><br>Track the teams independently. The next deal uses the first finisher’s team level after settlement. For example, if our team fails at A1 and a rival finishes first, we retain A2 while the rivals play their level. Even a deal at their ace costs us no attempts. Once we regain first place, our next deal is at A2.<br><br>Show both teams’ levels and identify whose level is active. Explain success, failure or reset at settlement. Preserve both counters across saves, resume, export and replay.<br><br><h3>2.4 Tribute and return </h3><br><br>No opening tribute. Later, last pays first. After a double victory both losing players pay. The higher tribute goes to first and the other to second. Break ties by proximity counterclockwise from first. Give the highest card excluding wild hearts. Return a non-level card of natural rank 2 through 10, otherwise the lowest non-joker, otherwise the lowest card. Exchanges are public.<br><br>If the sole payer holds both big jokers or the two payers hold both between them, cancel the exchange and let the previous first finisher lead. Otherwise the player paying first place leads.\n","\n<h3>2.1 发牌与点数</h3><br><br>两副含王共 108 张，每人 27 张，无底牌。逆时针行动，首局随机首出。双方从 2 开始，之后打上局头游方的新级别。单张从大到小为大王、小王、级牌、A 至 2（跳过级牌）。花色不分大小。两张红桃级牌是逢人配，可按本牌使用或代替任意非王牌，包括同花顺和炸弹中的牌。顺子类按自然点数排列，级牌归位，A 可作 1 或最高，不可跨端。<br><br><h3>2.2 牌型与比较</h3><br><br>- 单张、对子、三张、三带二（另一点数的对子）、五张顺子、三连对、两连三张（钢板）。普通牌须同型才能压，三带二比三张，连续牌型比最高点。王可单出或同色王成对，不参加连续牌型。\n- 炸弹从小到大依次为四张同点、五张同点、五张同花顺、六张及以上同点（张数多者大）、四王。炸弹压所有普通牌。同张数同点炸弹比点数，同花顺比最高点，平手不能压。逢人配组成的牌与天然牌同等比较。<br><br><h3>2.3 牌权、接风与升级</h3><br><br>领出不可过。其余玩家可压或过，过后轮到自己仍可再压。当最后出牌者之外所有仍有手牌的人连续过牌，该玩家重新领出。若其已出完且无人压住，搭档接风。搭档也已出完则本局已结束。<br><br>按出完顺序排名，第三人出完即确定末游。若前两名同队，记双下。头游方按搭档第二、第三、第四分别升 3、2、1 级，最高到 A。<br><br><h3>打 A 与退回 2</h3><br><br>首次升到 A 时标为 A1。A1、A2、A3 分别代表第一、第二、第三次打 A，级牌均为 A，逢人配均为红桃 A。升到 A 的那一局不计为尝试。<br><br>只有本局打本队的 A 时才计一次。若本队取得头游且搭档为二游或三游，立即通关，第三次也一样。其余结果均为失败，包括本队拿头游但搭档垫底。失败时按 A1 → A2 → A3 → 2 处理，取代本队当局的常规升级。第三次失败称为“退回 2”，清空次数，下次升到 A 从 A1 重新开始。<br><br>双方独立计次。下一局打头游方结算后的级别。例如我方打 A1 失败，对方拿到头游，我方保留 A2。对方打自己的级别时，即使也打 A，我方也不消耗次数。等我方重新取得头游，下一局才打我方的 A2。<br><br>牌桌上显示双方级别和本局打哪一方的级别。结算说明通关、失败或退级的原因。存档、续玩、导出和复盘均保留双方的尝试次数。<br><br><h3>2.4 进贡与还贡</h3><br><br>首局无贡。之后末游向头游进贡。双下时两名落败者各进一张，较大者给头游，另一张给二游。同大时从头游逆时针数先遇到的进贡者给头游。进贡须给最大非逢人配，受贡者还一张自然点数为 2 至 10 的非级牌，若没有则还最小非王牌，仍没有则还最小牌。交换公开。<br><br>单贡者持两张大王，或双贡方合计持两张大王时抗贡，免交换，头游首出。正常由给头游进贡者首出。\n"];
+"use strict";
+const G = (() => {
+  const range = (n) => Array.from({ length: n }, (_, i) => i),
+    seats = range(4),
+    ranks = range(13).map((i) => i + 2);
+  const suit = (c) => Math.floor((c % 54) / 13),
+    rank = (c) => (suit(c) == 4 ? 15 + (c % 54) - 52 : 2 + ((c % 54) % 13));
+  const wild = (c, l) => suit(c) == 3 && rank(c) == l;
+  const power = (r, l) => (r > 14 ? r + 1 : r === l ? 15 : r);
+  const order = (c, l) => power(rank(c), l) * 10 + suit(c);
+  const sorted = (h, l) =>
+    h.slice().sort((a, b) => order(b, l) - order(a, l) || a - b);
+  function rng(seed) {
+    let x = 2166136261;
+    for (let c of String(seed)) x = Math.imul(x ^ c.charCodeAt(0), 16777619);
+    return () => {
+      x ^= x << 13;
+      x ^= x >>> 17;
+      x ^= x << 5;
+      return (x >>> 0) / 4294967296;
+    };
+  }
+  function beats(a, b) {
+    if (!b) return true;
+    if (a.b !== b.b) return a.b > b.b;
+    return a.t === b.t && a.p > b.p;
+  }
+  // Match natural cards to required ranks, then fill deficits with wild hearts.
+  // For a selected hand, consuming every card makes this an exact matcher.
+  function moves(hand, l, target = null, exact = false) {
+    const out = [],
+      w = [],
+      groups = range(17).map(() => []),
+      flush = seats.map(() => []);
+    for (let c of hand)
+      if (wild(c, l)) w.push(c);
+      else {
+        groups[rank(c)].push(c);
+        if (suit(c) < 4) flush[suit(c)][rank(c)] = c;
+      }
+    const allowed = (t, n) =>
+      hand.length >= n &&
+      (!exact || hand.length === n) &&
+      (!target || target.t === t || ["bomb", "flush", "crown"].includes(t));
+    function add(t, r, cards, as = [], extra = 0, s = -1) {
+      const b =
+        t === "crown"
+          ? 20
+          : t === "flush"
+            ? 5.5
+            : t === "bomb"
+              ? cards.length
+              : 0;
+      const p = ["run", "pairs", "plates", "flush"].includes(t)
+        ? r
+        : power(r, l);
+      const a = { t, r, cards, as, extra, s, b, p };
+      if (beats(a, target)) out.push(a);
+    }
+    if (allowed("one", 1)) for (const c of hand) add("one", rank(c), [c]);
+    if (allowed("crown", 4) && groups[15].length + groups[16].length === 4)
+      add("crown", 16, [...groups[15], ...groups[16]]);
+    function set(t, r, n, q = 0) {
+      const need = Math.max(0, n - groups[r].length),
+        more = q ? Math.max(0, 2 - groups[q].length) : 0;
+      if (need + more > w.length || (r > 14 && need) || (q > 14 && more))
+        return;
+      const as = Array(need).fill(r).concat(Array(more).fill(q));
+      add(
+        t,
+        r,
+        groups[r]
+          .slice(0, n)
+          .concat(q ? groups[q].slice(0, 2) : [], w.slice(0, as.length)),
+        as,
+        q,
+      );
+    }
+    for (let r = 2; r <= 16; r++) {
+      if (allowed("pair", 2) && (groups[r].length || r === l))
+        set("pair", r, 2);
+      if (r > 14 || !groups[r].length) continue;
+      if (allowed("three", 3)) set("three", r, 3);
+      if (allowed("house", 5) && groups[r].length + w.length >= 3)
+        for (let q = 2; q <= 16; q++) if (q !== r) set("house", r, 3, q);
+      for (let n = 4; n <= groups[r].length + w.length; n++)
+        if (allowed("bomb", n)) set("bomb", r, n);
+    }
+    for (const [t, len, n] of [
+      ["run", 5, 1],
+      ["pairs", 3, 2],
+      ["plates", 2, 3],
+      ["flush", 5, 1],
+    ]) {
+      if (!allowed(t, len * n)) continue;
+      for (let high = len; high <= 14; high++)
+        for (let s = -1; s < (t === "flush" ? 4 : 0); s++) {
+          if (t === "flush" && s < 0) continue;
+          const cards = [],
+            as = [];
+          for (let i = high - len + 1; i <= high; i++) {
+            const r = i === 1 ? 14 : i;
+            if (s >= 0) {
+              let c = flush[s][r];
+              if (c === undefined) as.push(r);
+              else cards.push(c);
+            } else {
+              let a = groups[r];
+              for (let j = 0; j < n; j++)
+                if (j < a.length) cards.push(a[j]);
+                else as.push(r);
+            }
+            if (as.length > w.length) break;
+          }
+          if (as.length > w.length) continue;
+          if (
+            t === "run" &&
+            !as.length &&
+            cards.every((c) => suit(c) === suit(cards[0]))
+          ) {
+            const j = cards.findIndex((c) =>
+              groups[rank(c)].some((d) => suit(d) !== suit(c)),
+            );
+            if (j < 0) continue;
+            cards[j] = groups[rank(cards[j])].find(
+              (d) => suit(d) !== suit(cards[j]),
+            );
+          }
+          add(t, high, cards.concat(w.slice(0, as.length)), as, 0, s);
+        }
+    }
+    return out;
+  }
+  function advance(levels, active, finish) {
+    const next = levels.slice(),
+      side = finish[0] % 2,
+      place = finish.indexOf((finish[0] + 2) % 4) + 1;
+    let win = null,
+      failed = false;
+    if (levels[active] >= 14) {
+      if (side === active && place < 4) win = active;
+      else {
+        failed = true;
+        next[active] = levels[active] === 16 ? 2 : levels[active] + 1;
+      }
+    }
+    if (levels[side] < 14) next[side] = Math.min(14, levels[side] + 5 - place);
+    return { next, side, place, win, failed };
+  }
+  function create(seed, bots = [2, 1, 2, 1]) {
+    return {
+      version: 1,
+      seed: String(seed),
+      bots,
+      levels: [2, 2],
+      active: 0,
+      history: [],
+      ...deal(seed, 1, [2, 2], 0),
+    };
+  }
+  function exchange(hands, finish) {
+    const pay = finish[1] % 2 === finish[0] % 2 ? finish.slice(2) : [finish[3]];
+    const exempt =
+      pay.flatMap((i) => hands[i]).filter((c) => rank(c) === 16).length === 2;
+    return { pay, exempt };
+  }
+  function deal(seed, num, levels, active, finish) {
+    const rand = rng(seed + "/" + num),
+      deck = range(108);
+    for (let i = 107; i; i--) {
+      let j = Math.floor(rand() * (i + 1));
+      [deck[i], deck[j]] = [deck[j], deck[i]];
+    }
+    const l = Math.min(14, levels[active]),
+      hands = seats.map((i) => sorted(deck.slice(27 * i, 27 * i + 27), l));
+    let turn = finish ? finish[0] : Math.floor(rand() * 4),
+      phase = "play",
+      pay = [],
+      exempt = false;
+    if (finish) {
+      ({ pay, exempt } = exchange(hands, finish));
+      if (!exempt) {
+        phase = "give";
+        turn = pay[0];
+      }
+    }
+    return {
+      num,
+      l,
+      hands,
+      phase,
+      turn,
+      pay,
+      exempt,
+      prior: finish || [],
+      gifts: [],
+      finish: [],
+      top: null,
+      passes: 0,
+      events: [],
+      deck,
+      leader: turn,
+    };
+  }
+  function next(g) {
+    if (g.phase !== "end" || g.result.win !== null) throw Error("Match closed");
+    g.levels = g.result.next;
+    g.active = g.result.side;
+    Object.assign(g, deal(g.seed, g.num + 1, g.levels, g.active, g.finish), {
+      result: null,
+    });
+  }
+  function view(g) {
+    const { turn, phase, l, top, active, levels, finish } = g;
+    return {
+      turn,
+      phase,
+      l,
+      top,
+      active,
+      levels,
+      finish,
+      hand: g.hands[turn],
+      counts: g.hands.map((h) => h.length),
+    };
+  }
+  function exchangeCards(v) {
+    const h = v.hand,
+      l = v.l;
+    if (v.phase === "give") {
+      const pool = h.filter((c) => !wild(c, l)),
+        best = Math.max(...pool.map((c) => power(rank(c), l)));
+      return pool.filter((c) => power(rank(c), l) === best);
+    }
+    const low = h.filter((c) => rank(c) <= 10 && rank(c) !== l);
+    const min = Math.min(...h.map((c) => power(rank(c), l)));
+    return low.length ? low : h.filter((c) => power(rank(c), l) === min);
+  }
+  const pass = () => ({ t: "pass", cards: [] });
+  function choices(v, cards) {
+    if (
+      cards &&
+      (new Set(cards).size !== cards.length ||
+        cards.some((c) => !v.hand.includes(c)))
+    )
+      return [];
+    if (v.phase !== "play")
+      return exchangeCards(v)
+        .filter((c) => !cards || (cards.length === 1 && cards[0] === c))
+        .map((c) => ({ t: v.phase, cards: [c] }));
+    let a = moves(cards || v.hand, v.l, v.top, !!cards);
+    if (v.top && (!cards || !cards.length)) a.push(pass());
+    return a;
+  }
+  function policy(v, d = 2) {
+    let all = choices(v),
+      { turn, hand, top, counts, l } = v,
+      partner = (turn + 2) % 4;
+    const random = rng(hand.join(".") + "/" + turn + "/" + (top?.r || 0));
+    let threat = counts.some((n, i) => i % 2 !== turn % 2 && n > 0 && n <= 2);
+    const freq = range(17).map(() => 0);
+    hand.forEach((c) => freq[rank(c)]++);
+    const ally = top && top.seat === partner;
+    const lastTry = v.levels[v.active] === 16;
+    // Value physical wild hearts, including when played at face value.
+    const wilds = hand.filter((c) => wild(c, l)).length;
+    const hasReserve = d === 2 && v.phase === "play" && wilds > 0;
+    const natural = freq.slice();
+    natural[l] -= wilds;
+    const ordinary = all.some(
+      (a) => a.cards.length && !a.b && !a.cards.some((c) => wild(c, l)),
+    );
+    const emergency = threat && top && !ally;
+    const holdWild =
+      hasReserve && !emergency && (top || ordinary || all.some((a) => a.b));
+    function rate(a) {
+      const n = a.cards.length;
+      if (d === 0) return [random(), "random"];
+      if (v.phase !== "play")
+        return [
+          -power(rank(a.cards[0]), l) -
+            (d === 2 ? freq[rank(a.cards[0])] * 5 : 0),
+          v.phase,
+        ];
+      if (n === hand.length) return [1000, "finish"];
+      if (!n) return [d === 2 && ally ? 500 : 0, ally ? "yield" : "save"];
+      if (d === 1) return [25 + n * 3 - a.p - (a.b ? 15 : 0), "simple"];
+      const used = a.cards.filter((c) => wild(c, l)).length;
+      if (ally) return [-100, "overtake"];
+      // Keep a wild for bombs unless going out, blocking an imminent finish
+      // or left with no alternative on lead. A pass is a legal alternative.
+      if (used && !a.b && holdWild) return [-300, "wildCost"];
+      const rest = hand.length - n;
+      if (
+        rest <= 6 &&
+        (a.b || !top) &&
+        moves(
+          hand.filter((c) => !a.cards.includes(c)),
+          l,
+          null,
+          true,
+        ).length
+      )
+        return [220 + (a.b ? 30 : 0) + a.p, "setup"];
+      let damage = 0;
+      for (const c of a.cards) {
+        if (wild(c, l)) continue;
+        const r = rank(c);
+        const size = natural[r];
+        if (a.t === "bomb" && r === a.r) continue;
+        if (size >= 4) damage += 28;
+        else if (size === 3 && wilds && r <= 14) damage += 14;
+        else if (size === 2 && wilds === 2 && r <= 14) damage += 5;
+        else if (size > 1 && a.t === "one") damage += 6;
+      }
+      if (emergency) {
+        return [
+          125 +
+            (lastTry ? 3 : 1) * a.p -
+            damage * 0.5 -
+            (a.b ? 14 : 0) -
+            (a.b ? 0 : used * 55),
+          used && !a.b ? "wildStop" : "block",
+        ];
+      }
+      if (a.b) {
+        const take = top && top.seat % 2 !== turn % 2 && counts[top.seat] <= 5;
+        return [
+          (take ? 52 : top ? -12 : 8) -
+            damage -
+            a.b * 0.85 -
+            a.p * 0.25 -
+            used * 2,
+          take ? "bombStop" : "bomb",
+        ];
+      }
+      if (!top && counts[partner] === n && n <= 3)
+        return [90 - a.p - damage * 2, "feed"];
+      return [
+        22 + 5 * n - a.p - damage,
+        damage ? "split" : n > 1 ? "group" : "low",
+      ];
+    }
+    let scored = all
+      .map((a) => ({ a, rate: rate(a) }))
+      .sort((x, y) => y.rate[0] - x.rate[0]);
+    let [best, alt] = scored;
+    if (
+      holdWild &&
+      !best.a.b &&
+      !best.a.cards.some((c) => wild(c, l)) &&
+      scored.some((x) => x.rate[1] === "wildCost") &&
+      ["low", "group", "save"].includes(best.rate[1])
+    )
+      best.rate[1] = "reserve";
+    // Record the actual rejected substitute and a concrete remaining bomb
+    // for review without disclosing another seat's cards during play.
+    let reserve;
+    if (best.rate[1] === "reserve") {
+      const left = hand.filter((c) => !best.a.cards.includes(c));
+      const bomb = moves(left, l)
+        .filter((a) => a.b && a.as.length)
+        .sort((a, b) => b.b - a.b || b.p - a.p)[0];
+      reserve = { wilds, bomb };
+      alt = scored
+        .filter((x) => x.rate[1] === "wildCost")
+        .sort((x, y) => y.a.cards.length - x.a.cards.length)[0];
+    }
+    return {
+      reserve,
+      a: best.a,
+      reason: scored.length === 1 ? "forced" : best.rate[1],
+      alt: alt?.a,
+      other: alt?.rate[1],
+    };
+  }
+  function act(g, a, why = null) {
+    const i = g.turn,
+      v = view(g);
+    const legal = choices(v, a.cards).find(
+      (x) => x.t === a.t && x.r === a.r && x.extra === a.extra && x.s === a.s,
+    );
+    if (!legal || g.phase === "end") throw Error("Illegal move");
+    const e = {
+      seat: i,
+      phase: g.phase,
+      a: legal,
+      why,
+      hand: v.hand,
+      counts: v.counts,
+      top: v.top,
+      finish: g.finish.slice(),
+    };
+    g.events.push(e);
+    const give = (from, to, c) => {
+      g.hands[from] = g.hands[from].filter((k) => k !== c);
+      g.hands[to] = sorted([...g.hands[to], c], g.l);
+    };
+    if (g.phase === "give") {
+      g.gifts.push({ from: i, c: a.cards[0], e });
+      if (g.gifts.length < g.pay.length) {
+        g.turn = g.pay[g.gifts.length];
+        return;
+      }
+      const dist = (x) => (x.from - g.prior[0] + 4) % 4;
+      g.gifts.sort(
+        (a, b) =>
+          power(rank(b.c), g.l) - power(rank(a.c), g.l) || dist(a) - dist(b),
+      );
+      g.gifts.forEach((x, j) => {
+        x.to = g.prior[j];
+        x.e.to = x.to;
+        give(x.from, x.to, x.c);
+      });
+      g.leader = g.gifts[0].from;
+      g.turn = g.gifts[0].to;
+      g.phase = "return";
+      return;
+    }
+    if (g.phase === "return") {
+      const x = g.gifts.find((x) => x.to === i);
+      give(i, x.from, a.cards[0]);
+      e.to = x.from;
+      if (g.gifts[1] && g.gifts[0] === x) g.turn = g.gifts[1].to;
+      else {
+        g.turn = g.leader;
+        g.phase = "play";
+      }
+      return;
+    }
+    if (a.t === "pass") g.passes++;
+    else {
+      g.hands[i] = v.hand.filter((c) => !a.cards.includes(c));
+      g.top = { ...legal, seat: i };
+      g.passes = 0;
+      if (!g.hands[i].length) g.finish.push(i);
+      if (
+        g.finish.length === 3 ||
+        (g.finish.length === 2 && g.finish[0] % 2 === g.finish[1] % 2)
+      ) {
+        g.finish.push(...seats.filter((k) => !g.finish.includes(k)));
+        g.result = advance(g.levels, g.active, g.finish);
+        g.phase = "end";
+        g.history.push({
+          num: g.num,
+          deck: g.deck,
+          l: g.l,
+          active: g.active,
+          levels: g.levels,
+          events: g.events,
+          finish: g.finish,
+          result: g.result,
+          exempt: g.exempt,
+        });
+        return;
+      }
+    }
+    if (
+      g.passes ===
+      4 - g.finish.length - Number(g.hands[g.top.seat].length > 0)
+    ) {
+      g.turn = g.hands[g.top.seat].length ? g.top.seat : (g.top.seat + 2) % 4;
+      e.relay = g.turn;
+      g.top = null;
+      g.passes = 0;
+    } else
+      do {
+        g.turn = (g.turn + 1) % 4;
+      } while (!g.hands[g.turn].length);
+  }
+  function step(g) {
+    let d = policy(view(g), g.bots[g.turn]);
+    act(g, d.a, d);
+  }
+  function simulate(seed, bots) {
+    let g = create(seed, bots);
+    for (let i = 0; i < 50000; i++) {
+      if (g.phase === "end") {
+        if (g.result.win !== null) return g;
+        next(g);
+      } else step(g);
+    }
+    throw Error("simulation limit");
+  }
+  return {
+    rank,
+    suit,
+    sorted,
+    wild,
+    moves,
+    choices,
+    policy,
+    step,
+    act,
+    advance,
+    view,
+    create,
+    next,
+    simulate,
+    exchange,
+    exchangeCards,
+    beats,
+  };
+})();
+if (typeof module !== "undefined") module.exports = G;
+
+const $ = (s) => document.querySelector(s),
+  app = $("main"),
+  modal = $("dialog");
+function read(key) {
+  try {
+    return JSON.parse(localStorage.getItem("gd1-" + key));
+  } catch {
+    return null;
+  }
+}
+function write(key, x) {
+  try {
+    localStorage.setItem("gd1-" + key, JSON.stringify(x));
+  } catch {
+    toast(t("Local save unavailable", "无法保存到本机"));
+  }
+}
+let zh = read("zh") ?? true,
+  sound = read("sound") ?? true,
+  saved = read("live"),
+  g = null,
+  sel = [],
+  timer,
+  ctx,
+  advice,
+  reviewData,
+  dealNo,
+  seat,
+  phase,
+  idx,
+  toastTimer,
+  fast = false;
+const t = (en, cn) => (zh ? cn : en),
+  rand = () => String(Math.floor(1e6 + Math.random() * 9e6));
+let draft = { seed: rand(), bots: [2, 1, 2, 1] };
+const player = (i) =>
+  t(["You", "Rui", "Lin", "Mei"][i], ["你", "阿瑞", "小林", "阿梅"][i]);
+const team = (i) => (i ? t("Rivals", "对方") : t("Us", "我方"));
+const symbols = "♣♦♠♥",
+  rank = (r) =>
+    [
+      "",
+      "",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "J",
+      "Q",
+      "K",
+      "A",
+      t("SJ", "小王"),
+      t("BJ", "大王"),
+    ][r];
+const level = (n) => (n >= 14 ? "A" + (n - 13) : rank(n));
+const label = (c) => rank(G.rank(c)) + (symbols[G.suit(c)] || "");
+const names = (a) => a.map(label).join(" ");
+const btn = (id, s, cls = "", attrs = "") =>
+  '<button data-act="' +
+  id +
+  '" class="' +
+  cls +
+  '" ' +
+  attrs +
+  ">" +
+  s +
+  "</button>";
+const action = (a) =>
+  ({
+    give: t("Tribute", "进贡"),
+    return: t("Return", "还贡"),
+    play: t("Play", "出牌"),
+    pass: t("Pass", "过牌"),
+    one: t("Single", "单张"),
+    pair: t("Pair", "对子"),
+    three: t("Triple", "三张"),
+    run: t("Straight", "顺子"),
+    plates: t("Two triples", "钢板"),
+    pairs: t("Three pairs", "三连对"),
+    house: t("Full house", "三带二"),
+    bomb: t("Bomb", "炸弹"),
+    flush: t("Straight flush", "同花顺"),
+    crown: t("Four jokers", "天王炸"),
+  })[a];
+function desc(a) {
+  return (
+    action(a.t) +
+    (a.r && a.t !== "crown"
+      ? " · " +
+        (a.t === "bomb" ? a.b + "×" : "") +
+        rank(a.r) +
+        (a.extra ? " + " + rank(a.extra) : "") +
+        (a.s >= 0 ? symbols[a.s] : "")
+      : "") +
+    (a.as?.length
+      ? "  ✦→" +
+        a.as.map((r) => rank(r) + (a.s >= 0 ? symbols[a.s] : "")).join(" ")
+      : "")
+  );
+}
+const explain = (k) =>
+  ({
+    random: t("A random legal play.", "从合法选项中随机选择。"),
+    forced: t("Only one option in the candidate set.", "候选中只有这一项。"),
+    give: t(
+      "Pay the highest eligible rank. Prefer to keep groups intact.",
+      "进贡最大的非逢人配，尽量保留组合。",
+    ),
+    return: t(
+      "Favor a low eligible card to limit what the rival receives.",
+      "优先还小牌，减少对方获得的牌力。",
+    ),
+    finish: t(
+      "Empty this hand now and secure a finishing place.",
+      "一次出完，锁定名次。",
+    ),
+    yield: t(
+      "Let your partner keep control. A rival may still beat the play.",
+      "把牌权留给搭档，对手仍有可能压住。",
+    ),
+    save: t(
+      "Save strong cards. Passing risks giving up the lead.",
+      "保存实力，代价是可能让出牌权。",
+    ),
+    simple: t(
+      "Favor shedding more cards at a lower rank.",
+      "倾向用较小点数多走牌。",
+    ),
+    block: t(
+      "A rival has at most two cards left. Contest control, especially on A3.",
+      "有对手只剩一两张牌，优先争夺牌权，A3 时更重视牌力。",
+    ),
+    feed: t(
+      "Lead the same number as your partner holds. They might be able to finish.",
+      "出牌张数与搭档余牌数相同，搭档可能借机走完。",
+    ),
+    overtake: t(
+      "Overtaking a partner spends team control.",
+      "压搭档可能浪费己方的牌权。",
+    ),
+    group: t(
+      "Shed a group while favoring low ranks and preserving bombs.",
+      "成组走牌，优先小牌，保留炸弹。",
+    ),
+    reserve: t(
+      "Keep the wild heart available for bombs. A cheaper play or a pass avoids using it now.",
+      "保留逢人配，优先组炸弹。此时可以过牌或用普通牌。",
+    ),
+    wildCost: t(
+      "This ordinary play would spend a wild heart and reduce future bomb options.",
+      "这手普通牌会用掉逢人配，减少之后组炸弹的机会。",
+    ),
+    wildStop: t(
+      "A rival has at most two cards left. Spend the wild to contest the lead before they go out.",
+      "有对手只剩一两张牌，破例用逢人配争夺牌权。",
+    ),
+    setup: t(
+      "The remaining hand can go out in one play if we get the lead again.",
+      "剩余手牌可以一次出完，但还需要再次获得出牌机会。",
+    ),
+    bombStop: t(
+      "Bomb to take control from a rival with five or fewer cards. They may still counter.",
+      "对方余牌不超过五张，用炸弹抢回牌权，但仍可能被反压。",
+    ),
+    bomb: t(
+      "This uses a bomb. Prefer the least costly one and keep stronger options in reserve.",
+      "此牌会消耗炸弹，尽量用较小代价保留更强的牌。",
+    ),
+    split: t(
+      "This breaks up a group that could be useful later.",
+      "需要拆开可能留到后面使用的组合。",
+    ),
+    spend: t(
+      "This spends a wild, a bomb or part of a bomb. Weigh that cost against gaining control.",
+      "这会消耗逢人配、炸弹或拆炸，需要权衡牌权。",
+    ),
+    low: t(
+      "Use a low single and conserve stronger cards.",
+      "先出小牌，保留大牌。",
+    ),
+  })[k] || "";
+function toast(s) {
+  clearTimeout(toastTimer);
+  $("#toast").textContent = s;
+  toastTimer = setTimeout(() => ($("#toast").textContent = ""), 3000);
+}
+function tone(n = 450) {
+  if (!sound) return;
+  try {
+    ctx ??= new AudioContext();
+    ctx.resume();
+    let o = ctx.createOscillator(),
+      a = ctx.createGain();
+    o.frequency.value = n;
+    o.connect(a);
+    a.connect(ctx.destination);
+    a.gain.value = 0.055;
+    a.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.27);
+    o.start();
+    o.stop(ctx.currentTime + 0.28);
+  } catch {}
+}
+function openBox(title, body) {
+  modal.innerHTML =
+    "<header><b>" +
+    title +
+    "</b>" +
+    btn("close", "×", "icon", 'aria-label="' + t("Close", "关闭") + '"') +
+    "</header><article>" +
+    body +
+    "</article>";
+  if (!modal.open) modal.showModal();
+  modal.scrollTop = 0;
+}
+let lotus = read("lotus") ?? true,
+  settling = false;
+function pond() {
+  const flower = Array.from(
+    { length: 12 },
+    (_, i) =>
+      '<path transform="rotate(' +
+      i * 30 +
+      ')" d="M0 0Q-33 -22 0 -67Q33 -22 0 0" fill="url(#pink)" stroke="#fff3dd"/>',
+  ).join("");
+  const leaves = Array.from(
+    { length: 16 },
+    (_, i) =>
+      '<path transform="rotate(' +
+      i * 22 +
+      ')" d="M0 0Q-6 -40 0 -87" stroke="#f7eac4" opacity=".25" fill="none"/>',
+  ).join("");
+  return `<svg class="scene" preserveAspectRatio="xMidYMid slice" viewBox="0 0 1200 750" aria-hidden="true">
+ <defs>
+ <linearGradient id="water" x2=".35" y2="1"><stop stop-color="#fbf2dd"/><stop offset=".56" stop-color="#cce5d6"/><stop offset="1" stop-color="#79b7ac"/></linearGradient>
+ <linearGradient id="pink" x2="0" y2="1"><stop stop-color="#dc7580"/><stop offset=".76" stop-color="#fff4df"/></linearGradient>
+ <radialGradient id="jade"><stop stop-color="#8db899"/><stop offset="1" stop-color="#337970"/></radialGradient>
+ <g id="leaf"><path fill="url(#jade)" d="M0 0L0 -89A89 89 0 1 1 -34 -82Z"/>${leaves}</g>
+ <g id="bloom">${flower}<g transform="scale(.65) rotate(15)">${flower}</g><circle r="12" fill="#dd9539" stroke="#ffdc76" stroke-width="6"/></g>
+ <g id="pads"><use href="#leaf" transform="rotate(60)"/><use href="#leaf" transform="translate(134 52) scale(.8) rotate(102)"/><use href="#leaf" transform="translate(70 -83) scale(.55) rotate(-60)"/><use href="#bloom" x="55" y="-14"/></g>
+ </defs><path fill="url(#water)" d="M0 0H1200V750H0Z"/>
+ ${[
+   [-5, 522],
+   [480, 643],
+   [1040, 102],
+   [1045, 498],
+   [220, 135],
+ ]
+   .map(([x, y]) =>
+     [1, 2, 3, 5]
+       .map(
+         (j) =>
+           '<ellipse cx="' +
+           x +
+           '" cy="' +
+           y +
+           '" rx="' +
+           j * 66 +
+           '" ry="' +
+           j * 23 +
+           '" fill="none" stroke="#fff8db" opacity=".55"/>',
+       )
+       .join(""),
+   )
+   .join("")}
+ <g opacity=".92"><use href="#pads" transform="translate(10 145) rotate(-25)"/><use href="#pads" transform="translate(1200 85) rotate(127) scale(1.35)"/><use href="#pads" transform="translate(0 691) scale(1.27) rotate(-14)"/><use href="#pads" transform="translate(1180 620) scale(1.6) rotate(155)"/><use href="#pads" transform="translate(470 735) scale(.8) rotate(-80)"/></g>
+ </svg>`;
+}
+// Only the most recent decision per seat survives a second lap of the table.
+function plays() {
+  const latest = [];
+  for (let i = g.events.length - 1; i >= 0; i--) {
+    const e = g.events[i];
+    if (
+      e.phase !== "play" ||
+      (e.relay !== undefined && (!settling || i !== g.events.length - 1))
+    )
+      break;
+    latest[e.seat] ??= e;
+  }
+  const high = settling && g.phase !== "end" ? g.events.at(-1).top : g.top;
+  return latest
+    .map(({ seat, a }) => {
+      const leading = seat === high?.seat;
+      return (
+        '<div data-seat="' +
+        seat +
+        '" class="move m' +
+        seat +
+        (leading ? " high" : "") +
+        '">' +
+        (a.t === "pass"
+          ? '<span class="passed">' + t("Pass", "过牌") + "</span>"
+          : display(a) + "<b>" + (leading ? "◆ " : "") + desc(a) + "</b>") +
+        "</div>"
+      );
+    })
+    .join("");
+}
+function afterPlay() {
+  const e = g.events.at(-1);
+  if (e.relay === undefined && g.phase !== "end") return tick();
+  settling = true;
+  draw();
+  function release() {
+    if (modal.open) {
+      timer = setTimeout(release, 200);
+      return;
+    }
+    settling = false;
+    tick();
+  }
+  timer = setTimeout(release, fast ? 850 : 1750);
+}
+
+function scene() {
+  let trees = "";
+  for (let i = 0; i < 65; i++) {
+    let x = (i * 163) % 1200,
+      y = 460 + 100 * Math.sin(x / 315) + 22 * Math.sin(x / 42),
+      h = 23 + ((i * 7) % 48);
+    trees +=
+      '<path fill="#142335" d="M' +
+      x +
+      " " +
+      y +
+      "l-12 8 12 -" +
+      h +
+      " 11 " +
+      h +
+      'Z"/>';
+  }
+  return `<svg class="scene" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+ <defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#16223d"/><stop offset=".55" stop-color="#805575"/><stop offset="1" stop-color="#eda071"/></linearGradient><linearGradient id="moon" x2="0" y2="1"><stop stop-color="#fff1c3"/><stop offset="1" stop-color="#ff986e"/></linearGradient></defs>
+ <path fill="url(#sky)" d="M0 0H1200V700H0Z"/><circle cx="353" cy="287" r="205" fill="#ffc88a" opacity=".08"/><circle cx="353" cy="287" r="180" fill="url(#moon)"/>
+ ${Array.from({ length: 62 }, (_, i) => '<circle cx="' + ((97 * i) % 1200) + '" cy="' + ((i * 67) % 350) + '" r="' + (1 + (i % 2) * 0.6) + '" fill="#ffe7bb" opacity=".55"/>').join("")}
+ <path fill="#864f65" d="M0 303L80 239 145 323 223 293 354 414 480 311 532 341 690 205 825 314 1020 175 1200 300V700H0Z"/>
+ <path fill="#523e5c" d="M0 213Q110 288 200 403L298 365 440 470 580 354 641 399 805 306 970 386 1200 230V700H0Z"/>
+ <path fill="#302f4b" d="M0 315Q135 362 242 480L505 545Q630 473 783 402L843 448 980 350 1200 287V700H0Z"/>
+ ${trees}<path fill="#142335" d="M0 440Q340 655 636 526T1200 346V700H0Z"/>
+ <g fill="#222239" transform="translate(123 337)"><path d="M-22 95V0H22V95M0 -66L5 -35Q17 -16 51 -18L30 -7H-30L-51 -18Q-17 -16 -5 -35Z"/>${[0, 31, 62].map((y) => '<path transform="translate(0 ' + y + ')" d="M-33 0H33V24H-33ZM-28 12Q-38 24 -61 18L-42 30H42L61 18Q38 24 28 12Z"/><path fill="#ffbe74" d="M-12 ' + (y + 3) + "h6v9h-6zM6 " + (y + 3) + 'h6v9H6z"/>').join("")}</g>
+ <g fill="none" stroke="#502e42" stroke-width="3" stroke-linecap="round"><path d="M404 176q13 -1 19 8q5 -15 19 -17M461 208q9 -1 13 6q4 -11 14 -12M425 220q7 0 11 5q3 -9 12 -10"/></g></svg>`;
+}
+function avatar(i) {
+  const colors = ["#d57463", "#6993ba", "#e7b46c", "#8e85b3"];
+  return (
+    '<svg viewBox="0 0 60 60" class="avatar"><circle cx="30" cy="30" r="29" fill="' +
+    colors[i] +
+    '"/><path fill="#312537" d="M9 12L25 20Q30 18 36 20L51 12 48 30Q56 53 30 54Q4 53 12 30Z"/><path fill="#fff1d8" d="M13 29Q21 23 30 33Q39 23 47 29Q49 48 30 50Q11 48 13 29"/><path fill="#281d2b" d="M27 39h6l-3 4z"/><g fill="#2d2439"><circle cx="21" cy="34" r="3"/><circle cx="39" cy="34" r="3"/></g><path stroke="' +
+    colors[i] +
+    '" stroke-width="3" d="M16 39h7m14 0h7"/><text x="30" y="18" text-anchor="middle" font-size="16" fill="#fff3ca">' +
+    ["✦", "♠", "✿", "☾"][i] +
+    "</text></svg>"
+  );
+}
+function themeButton() {
+  return btn("theme", lotus ? t("☾ Night", "☾ 夜景") : t("✿ Lotus", "✿ 荷塘"));
+}
+function head() {
+  return (
+    "<nav><strong>" +
+    (lotus ? t("✿  Lotus", "✿  荷塘掼蛋") : t("☾  Moonrise", "☾  月下掼蛋")) +
+    "</strong><div>" +
+    (g
+      ? btn("log", t("History", "记录"))
+      : btn("archive", t("Review", "复盘"))) +
+    (!g ? themeButton() : "") +
+    btn("rules", t("Rules", "规则")) +
+    btn("lang", zh ? "EN" : "中") +
+    btn(
+      "sound",
+      sound ? "♫" : "♩̸",
+      "",
+      'aria-label="' + t("Sound", "声音") + '"',
+    ) +
+    (g ? btn("menu", "☰") : "") +
+    "</div></nav>"
+  );
+}
+const difficulty = (i) =>
+  t(["Easy", "Medium", "Hard"][i], ["简单", "中等", "困难"][i]);
+function home() {
+  return (
+    '<div class="home"><div class="hero"><small>✦　' +
+    t("掼 蛋", lotus ? "L O T U S" : "M O O N R I S E") +
+    "　✦</small><h1>" +
+    t("Guandan", "掼 蛋") +
+    "</h1><p>" +
+    t(
+      "Two decks · Two teams · Three chances at ace",
+      "双副牌　·　四人搭档　·　三次打 A",
+    ) +
+    "</p></div><section>" +
+    (saved ? btn("resume", t("Resume match", "继续比赛"), "gold full") : "") +
+    "<h2>" +
+    t("Your table", "牌桌设置") +
+    "</h2>" +
+    [2, 3, 1]
+      .map(
+        (i) =>
+          "<label>" +
+          avatar(i) +
+          "<b>" +
+          player(i) +
+          "<small>" +
+          (i === 2 ? t("Partner", "搭档") : t("Rival", "对手")) +
+          '</small></b><select data-bot="' +
+          i +
+          '">' +
+          [0, 1, 2]
+            .map(
+              (d) =>
+                '<option value="' +
+                d +
+                '" ' +
+                (d === draft.bots[i] ? "selected" : "") +
+                ">" +
+                difficulty(d) +
+                "</option>",
+            )
+            .join("") +
+          "</select></label>",
+      )
+      .join("") +
+    "<label>" +
+    t("Shuffle seed", "洗牌种子") +
+    '<input id="seed" inputmode="numeric" maxlength="12" value="' +
+    draft.seed +
+    '">' +
+    btn("roll", "⚄") +
+    "</label>" +
+    btn("start", t("Deal cards  →", "开始发牌  →"), "gold full") +
+    "</section></div>"
+  );
+}
+function card(c, hand = false) {
+  let r = G.rank(c),
+    s = G.suit(c),
+    w = G.wild(c, g.l),
+    red = s === 1 || s === 3 || r === 16;
+  let content =
+    "<b>" +
+    (r > 14 ? (r === 16 ? t("BJ", "大") : t("SJ", "小")) : rank(r)) +
+    "<i>" +
+    (symbols[s] || "★") +
+    "</i></b><em>" +
+    (w ? "✦" : symbols[s] || "★") +
+    "</em>";
+  let cls =
+    "card " +
+    (red ? "red " : "") +
+    (w ? "wild " : r === g.l ? "level " : "") +
+    (hand && sel.includes(c) ? "chosen" : "");
+  return hand
+    ? btn(
+        "c" + c,
+        content,
+        cls,
+        'aria-pressed="' +
+          sel.includes(c) +
+          '" aria-label="' +
+          label(c) +
+          (w ? t(" wild", " 逢人配") : "") +
+          '"',
+      )
+    : '<span class="' + cls + '">' + content + "</span>";
+}
+function hand() {
+  let cards = g.hands[0],
+    n = Math.ceil(
+      cards.length / (innerWidth < 520 ? 10 : innerWidth < 900 ? 16 : 28),
+    ),
+    size = Math.ceil(cards.length / n);
+  return Array.from({ length: n }, (_, i) => {
+    let a = cards.slice(i * size, (i + 1) * size);
+    return (
+      '<div class="row" style="--n:' +
+      a.length +
+      '">' +
+      a.map((c) => card(c, true)).join("") +
+      "</div>"
+    );
+  }).join("");
+}
+function seatBox(i) {
+  const finish = g.finish.indexOf(i);
+  return (
+    '<div class="seat p' +
+    i +
+    (!settling && g.turn === i && g.phase !== "end" ? " active" : "") +
+    '">' +
+    avatar(i) +
+    "<div>" +
+    player(i) +
+    "<small>" +
+    (finish >= 0
+      ? "#" + (finish + 1)
+      : (i === 2 ? t("Partner ", "搭档 ") : "") + g.hands[i].length) +
+    "</small></div></div>"
+  );
+}
+function display(a) {
+  return (
+    '<div class="pile" style="--n:' +
+    a.cards.length +
+    '">' +
+    a.cards.map((c) => card(c)).join("") +
+    "</div>"
+  );
+}
+const myTurn = () => !settling && g && g.phase !== "end" && g.turn === 0;
+function table() {
+  const last = g.events.at(-1),
+    me = myTurn(),
+    end = g.phase === "end";
+  const top = g.top;
+  let info = end
+    ? t("Deal complete", "本局已结束")
+    : g.phase !== "play"
+      ? player(g.turn) + " · " + action(g.phase)
+      : top
+        ? player(top.seat) + " · " + desc(top)
+        : player(g.turn) + t(" leads", "领出");
+  let msg = last
+    ? player(last.seat) +
+      " · " +
+      desc(last.a) +
+      (last.to !== undefined ? " → " + player(last.to) : "") +
+      (last.relay !== undefined
+        ? " → " + player(last.relay) + t(" leads", "领出")
+        : "")
+    : g.exempt
+      ? t("Tribute waived", "抗贡")
+      : t("Opening play", "首出");
+  if (settling)
+    info = end
+      ? t("Deal complete", "本局结束")
+      : player(g.turn) + t(" leads next", "下轮领出");
+  if (!settling && last?.relay !== undefined)
+    msg =
+      last.top.seat === g.turn
+        ? t("Won the round", "赢得本轮")
+        : t("Partner takes the lead", "搭档接风");
+  const options = me && sel.length ? G.choices(G.view(g), sel) : [];
+  let status = sel.length
+    ? options.length
+      ? options.length > 1
+        ? t("Choose meaning", "选择牌型")
+        : desc(options[0])
+      : t("No valid play", "不能这样出")
+    : me
+      ? g.phase === "give"
+        ? t("Highest non-wild", "选最大非逢人配")
+        : g.phase === "return"
+          ? t("Return a low card", "选择还贡牌")
+          : top
+            ? t("Beat or pass", "压牌或过牌")
+            : t("Choose a lead", "请选择首出牌")
+      : "";
+  return (
+    '<div class="board"><div class="scores"><span>' +
+    t("Deal ", "第 ") +
+    g.num +
+    t("", " 局") +
+    "</span>" +
+    [0, 1]
+      .map(
+        (i) =>
+          '<span class="' +
+          (i === g.active ? "lit" : "") +
+          '">' +
+          (i === g.active ? "◆ " : "") +
+          team(i) +
+          " <b>" +
+          level(g.levels[i]) +
+          "</b></span>",
+      )
+      .join("") +
+    '<span class="lit">♥ ' +
+    rank(g.l) +
+    ' ✦</span></div><div class="felt">' +
+    [1, 2, 3].map(seatBox).join("") +
+    plays() +
+    (!top && !settling
+      ? '<div class="center"><strong>' +
+        info +
+        "</strong><small>" +
+        msg +
+        "</small></div>"
+      : "") +
+    "</div>" +
+    '<div class="rack"><div class="line"><span>' +
+    player(0) +
+    " · " +
+    g.hands[0].length +
+    (g.finish.includes(0) ? " #" + (g.finish.indexOf(0) + 1) : "") +
+    "</span><b>" +
+    status +
+    "</b>" +
+    btn("speed", fast ? "2×" : "1×") +
+    '</div><div class="hand">' +
+    hand() +
+    "</div><footer>" +
+    (settling
+      ? "<b>" + info + "</b>"
+      : end
+        ? btn("result", t("Results", "结算"), "gold")
+        : me
+          ? btn("hint", t("Hint", "建议")) +
+            btn("clear", t("Clear", "重选")) +
+            (top ? btn("pass", t("Pass", "过牌")) : "") +
+            btn("play", action(g.phase), "gold")
+          : "<span>" +
+            player(g.turn) +
+            t(" is thinking…", "思考中…") +
+            "</span>") +
+    "</footer></div></div>"
+  );
+}
+function draw() {
+  document.documentElement.lang = zh ? "zh-CN" : "en";
+  app.className = g ? "playing" : "";
+  document.body.classList.toggle("lotus", lotus);
+  app.innerHTML = (lotus ? pond() : scene()) + head() + (g ? table() : home());
+}
+function report(r) {
+  const x = r.result;
+  return (
+    "<h3>" +
+    r.finish.map(player).join(" → ") +
+    "</h3>" +
+    [0, 1]
+      .map(
+        (i) => team(i) + "　" + level(r.levels[i]) + " → " + level(x.next[i]),
+      )
+      .join("<br>") +
+    "<p>" +
+    (x.win !== null
+      ? team(x.win) + t(" won at ace!", "打 A 成功，赢得比赛！")
+      : x.failed
+        ? team(r.active) +
+          (r.levels[r.active] === 16
+            ? t(" failed A3 and returns to 2.", "第三次打 A 失败，退回 2。")
+            : t(" failed at ace.", "未能通过 A。"))
+        : team(x.side) +
+          t(" earned ", "升 ") +
+          (5 - x.place) +
+          t(" levels, capped at ace.", " 级，最高到 A。")) +
+    "</p>"
+  );
+}
+function result() {
+  const over = g.result.win !== null;
+  openBox(
+    over ? t("Match complete", "比赛结束") : t("Deal complete", "本局结算"),
+    report(g.history.at(-1)) +
+      btn("review", t("Strategy review", "策略复盘"), "full") +
+      btn("export", t("Export completed deals", "导出已完成牌局"), "full") +
+      btn(
+        over ? "home" : "next",
+        over ? t("Lobby", "返回大厅") : t("Next deal →", "下一局 →"),
+        "full gold",
+      ),
+  );
+}
+function record() {
+  return { version: g.version, seed: g.seed, bots: g.bots, history: g.history };
+}
+function save() {
+  if (g.phase === "end" && g.result.win !== null) {
+    saved = null;
+    write("live", null);
+    write("archive", record());
+  } else {
+    saved = g;
+    write("live", g);
+  }
+}
+function tick() {
+  clearTimeout(timer);
+  draw();
+  if (g.phase === "end") {
+    save();
+    tone(880);
+    result();
+    return;
+  }
+  if (myTurn()) {
+    save();
+    tone(640);
+    return;
+  }
+  function run() {
+    if (modal.open) {
+      timer = setTimeout(run, 250);
+      return;
+    }
+    G.step(g);
+    tone(g.events.at(-1).a.t === "pass" ? 240 : 400);
+    afterPlay();
+  }
+  timer = setTimeout(run, fast ? 310 : 900);
+}
+function commit(a) {
+  if (!myTurn()) return;
+  G.act(g, a);
+  sel = [];
+  tone();
+  afterPlay();
+}
+function historyBox() {
+  openBox(
+    t("History", "记录"),
+    (g.history.length
+      ? btn("review", t("Strategy review", "策略复盘")) +
+        btn("export", t("Export", "导出"))
+      : "") +
+      "<p>" +
+      t("Deal ", "牌局 ") +
+      g.num +
+      " · " +
+      g.seed +
+      (g.exempt ? t(" · Tribute waived", " · 抗贡") : "") +
+      "</p>" +
+      g.events
+        .slice()
+        .reverse()
+        .map(
+          (e, i) =>
+            "<p>" +
+            (g.events.length - i) +
+            " · " +
+            player(e.seat) +
+            (e.to !== undefined ? " → " + player(e.to) : "") +
+            "　" +
+            desc(e.a) +
+            " " +
+            names(e.a.cards) +
+            "</p>",
+        )
+        .join(""),
+  );
+}
+const moveText = (a) => "<b>" + desc(a) + "</b>　" + names(a.cards);
+function why(d) {
+  return (
+    "<p>" +
+    moveText(d.a) +
+    "</p><p>" +
+    explain(d.reason) +
+    (d.reserve?.bomb
+      ? "<br>" +
+        t("One bomb still available", "保留的炸弹示例") +
+        " · " +
+        moveText(d.reserve.bomb)
+      : "") +
+    "</p>" +
+    (d.alt
+      ? "<hr><small>" +
+        t("Alternative", "备选") +
+        "</small><p>" +
+        moveText(d.alt) +
+        "</p>" +
+        explain(d.other)
+      : "") +
+    "<p><small>" +
+    t(
+      "Other hands and future actions are unknown.",
+      "其他手牌及之后的选择仍未知。",
+    ) +
+    "</small></p>"
+  );
+}
+function showReview(data) {
+  reviewData = data;
+  dealNo = data.history.length - 1;
+  seat = 2;
+  phase = "play";
+  idx = 0;
+  review();
+}
+function select(id, options, val) {
+  return (
+    '<select id="' +
+    id +
+    '">' +
+    options
+      .map(
+        ([k, v]) =>
+          '<option value="' +
+          k +
+          '" ' +
+          (k === val ? "selected" : "") +
+          ">" +
+          v +
+          "</option>",
+      )
+      .join("") +
+    "</select>"
+  );
+}
+function review() {
+  const r = reviewData.history[dealNo],
+    list = r.events.filter(
+      (e) => (seat < 0 || seat === e.seat) && (!phase || phase === e.phase),
+    );
+  idx = Math.max(0, Math.min(idx, list.length - 1));
+  const e = list[idx];
+  let body =
+    '<div class="filters">' +
+    select(
+      "deal",
+      reviewData.history.map((d, i) => [i, t("Deal ", "局 ") + d.num]),
+      dealNo,
+    ) +
+    select(
+      "seat",
+      [[-1, t("All", "全部")], ...[0, 1, 2, 3].map((i) => [i, player(i)])],
+      seat,
+    ) +
+    select(
+      "phase",
+      [
+        ["", t("All", "全部")],
+        ...["give", "return", "play"].map((p) => [p, action(p)]),
+      ],
+      phase,
+    ) +
+    "</div>";
+  if (e) {
+    const v = {
+      ...e,
+      turn: e.seat,
+      l: r.l,
+      levels: r.levels,
+      active: r.active,
+    };
+    body +=
+      '<div class="filters">' +
+      btn("prev", "←") +
+      '<input aria-label="Move" id="move" type="range" min="0" max="' +
+      (list.length - 1) +
+      '" value="' +
+      idx +
+      '">' +
+      (idx + 1) +
+      "/" +
+      list.length +
+      btn("forward", "→") +
+      "</div><h3>" +
+      player(e.seat) +
+      " · " +
+      action(e.phase) +
+      "　♥ " +
+      rank(r.l) +
+      "</h3><p>" +
+      names(e.hand) +
+      "</p>" +
+      (e.top
+        ? "<small>" +
+          t("To beat", "要压的牌") +
+          " · " +
+          player(e.top.seat) +
+          " " +
+          desc(e.top) +
+          " " +
+          names(e.top.cards) +
+          "</small>"
+        : "") +
+      (e.why
+        ? why(e.why)
+        : "<p>" +
+          t("You chose", "实际选择") +
+          " · " +
+          moveText(e.a) +
+          "</p><h3>" +
+          t("Retrospective advice", "复盘建议") +
+          "</h3>" +
+          why(G.policy(v))) +
+      "<details><summary>" +
+      t("All hands at this point", "当时的全知视角") +
+      "</summary>" +
+      [0, 1, 2, 3]
+        .map((i) => {
+          const hand = r.deck.slice(i * 27, i * 27 + 27);
+          for (const m of r.events) {
+            if (m === e) break;
+            if (m.seat === i)
+              for (let c of m.a.cards) hand.splice(hand.indexOf(c), 1);
+            if (m.to === i) hand.push(...m.a.cards);
+          }
+          return (
+            "<p>" + player(i) + " · " + names(G.sorted(hand, r.l)) + "</p>"
+          );
+        })
+        .join("") +
+      "</details>";
+  } else
+    body +=
+      "<p>" +
+      t("No such decisions in this deal.", "本局没有此类决策。") +
+      "</p>";
+  openBox(
+    t("Strategy review", "策略复盘"),
+    body +
+      "<details><summary>" +
+      t("Later result", "后续结果") +
+      "</summary>" +
+      report(r) +
+      "</details>" +
+      btn("export", t("Export", "导出"), "full") +
+      (g?.phase === "end"
+        ? btn("result", t("Back to results", "返回结算"), "full")
+        : ""),
+  );
+}
+function start() {
+  draft.seed ||= rand();
+  g = G.create(draft.seed, draft.bots.slice());
+  sel = [];
+  tick();
+}
+document.oninput = (e) => {
+  if (e.target.id === "seed")
+    draft.seed = e.target.value = e.target.value.replace(/\D/g, "");
+};
+document.onchange = (e) => {
+  const { id, value, dataset } = e.target;
+  if (dataset.bot) {
+    draft.bots[dataset.bot] = +value;
+    return;
+  }
+  if (id === "seat") seat = +value;
+  else if (id === "deal") dealNo = +value;
+  else if (id === "phase") phase = value;
+  else if (id !== "move") return;
+  idx = id === "move" ? +value : 0;
+  review();
+};
+document.onclick = (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  const id = b.dataset.act,
+    wasReview = !!$("#move") || !!$("#deal");
+  if (modal.open) modal.close();
+  if (id === "lang") {
+    zh = !zh;
+    write("zh", zh);
+    draw();
+  }
+  if (id === "sound") {
+    sound = !sound;
+    write("sound", sound);
+    tone();
+    draw();
+  }
+  if (id === "rules") openBox(t("Rules", "玩法规则"), rules[+zh]);
+  if (id === "roll") {
+    draft.seed = rand();
+    draw();
+  }
+  if (id === "start") {
+    tone(490);
+    if (saved)
+      openBox(
+        t("Replace saved match?", "替换未完成的比赛？"),
+        btn("replace", t("Start over", "重新开始"), "full gold"),
+      );
+    else start();
+  }
+  if (id === "replace") start();
+  if (id === "resume") {
+    g = saved;
+    sel = [];
+    tick();
+  }
+  if (id === "theme") {
+    lotus = !lotus;
+    write("lotus", lotus);
+    draw();
+  }
+  if (id === "menu")
+    openBox(
+      t("Table", "牌桌"),
+      "<p>" +
+        t("Seed ", "种子 ") +
+        g.seed +
+        "</p>" +
+        [2, 3, 1]
+          .map((i) => player(i) + " · " + difficulty(g.bots[i]))
+          .join("<br>") +
+        themeButton() +
+        btn("home", t("Back to lobby", "返回大厅"), "full gold"),
+    );
+  if (id === "home") {
+    clearTimeout(timer);
+    settling = false;
+    save();
+    g = null;
+    draft.seed = rand();
+    draw();
+  }
+  if (id === "speed") {
+    fast = !fast;
+    draw();
+  }
+  if (id === "result") result();
+  if (id === "next") {
+    G.next(g);
+    sel = [];
+    save();
+    tick();
+  }
+  if (id === "log") historyBox();
+  if (id === "review") showReview(record());
+  if (id === "archive") {
+    const recent = read("archive");
+    if (!saved?.history.length && !recent)
+      toast(t("Complete a deal to review it.", "打完一局即可复盘。"));
+    else
+      openBox(
+        t("Review", "复盘"),
+        (saved?.history.length
+          ? btn(
+              "ongoing",
+              t("Current match", "当前比赛") + " · " + saved.seed,
+              "full",
+            )
+          : "") +
+          (recent
+            ? btn(
+                "recent",
+                t("Last finished match", "上场比赛") + " · " + recent.seed,
+                "full",
+              )
+            : ""),
+      );
+  }
+  if (id === "ongoing") showReview(saved);
+  if (id === "recent") showReview(read("archive"));
+  if (id === "prev" || id === "forward") {
+    idx += id === "prev" ? -1 : 1;
+    review();
+  }
+  if (id === "export") {
+    const data = wasReview ? reviewData : record(),
+      el = document.createElement("a");
+    el.download = "guandan-" + data.seed + ".json";
+    el.href = URL.createObjectURL(
+      new Blob(
+        [
+          JSON.stringify({
+            version: data.version,
+            seed: data.seed,
+            bots: data.bots,
+            history: data.history,
+          }),
+        ],
+        { type: "application/json" },
+      ),
+    );
+    el.click();
+    setTimeout(() => URL.revokeObjectURL(el.href), 2000);
+  }
+  if (!myTurn()) return;
+  if (/^c\d+$/.test(id)) {
+    const c = +id.slice(1);
+    sel = sel.includes(c)
+      ? sel.filter((k) => k !== c)
+      : g.phase === "play"
+        ? [...sel, c]
+        : [c];
+    draw();
+  }
+  if (id === "clear") {
+    sel = [];
+    draw();
+  }
+  if (id === "hint") {
+    advice = G.policy(G.view(g));
+    openBox(
+      t("Advisor", "出牌建议"),
+      why(advice) +
+        btn(
+          "select",
+          advice.a.cards.length
+            ? t("Select cards", "选中建议牌")
+            : t("Back to table", "返回牌桌"),
+          "gold full",
+        ),
+    );
+  }
+  if (id === "select") {
+    sel = advice.a.cards.slice();
+    draw();
+  }
+  if (id === "pass" && g.top) commit({ t: "pass", cards: [] });
+  if (id === "play") {
+    const opts = G.choices(G.view(g), sel).filter((a) => a.t !== "pass");
+    if (!opts.length)
+      toast(
+        g.phase === "play"
+          ? g.top
+            ? t(
+                "Beat the same type or use a stronger bomb.",
+                "请用同型大牌或更大的炸弹。",
+              )
+            : t("Select a valid opening combination.", "请选择合法的首出牌型。")
+          : t(
+              "Select an eligible card. Try Hint.",
+              "请选择合规的牌，可查看建议。",
+            ),
+      );
+    else if (opts.length === 1) commit(opts[0]);
+    else
+      openBox(
+        t("Play as…", "选择牌型并打出"),
+        "<p>" +
+          names(sel) +
+          "</p>" +
+          opts.map((a, i) => btn("as" + i, desc(a), "full")).join(""),
+      );
+  }
+  if (/^as\d+$/.test(id)) commit(G.choices(G.view(g), sel)[+id.slice(2)]);
+};
+window.addEventListener("pagehide", () => {
+  if (g) save();
+});
+window.onresize = () => draw();
+draw();
+</script></body></html>
