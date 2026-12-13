@@ -1,0 +1,16 @@
+const fs = require("fs"),
+  read = (f) => fs.readFileSync(f, "utf8");
+const rules = ["BRIEF.md", "BRIEF.zh-CN.md"].map((f) =>
+  read(f)
+    .split("## 2. ")[1]
+    .split("\n")
+    .slice(1)
+    .join("\n")
+    .replace(/\*\*|\(for review\)|（待确认）/g, "")
+    .replace(/^#+ (.*)$/gm, "<h3>$1</h3>")
+    .replaceAll("\n\n", "<br><br>"),
+);
+fs.writeFileSync(
+  "index.html",
+  `<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>掼蛋 · Moonrise</title><style>${read("style.css")}</style><body><main></main><dialog></dialog><div role="status" id="toast"></div><script>const rules=${JSON.stringify(rules)};\n${read("engine.js")}\n${read("ui.js")}</script></body></html>`,
+);

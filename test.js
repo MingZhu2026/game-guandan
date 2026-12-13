@@ -1,0 +1,136 @@
+const G = require("./engine"),
+  assert = require("node:assert/strict");
+const wild = 39,
+  card = (r, s = 0) => 13 * s + r - 2;
+const pair = (r) => [card(r), card(r, 1)];
+const exact = (h, l = 2) => G.moves(h, l, null, true);
+let houses = exact([...pair(7), ...pair(9), wild]).filter(
+  (a) => a.t === "house",
+);
+assert.deepEqual(
+  houses.map((a) => [a.r, a.extra]),
+  [
+    [7, 9],
+    [9, 7],
+  ],
+);
+assert(G.beats(houses[1], houses[0]));
+assert.equal(exact([wild, 52]).length, 0);
+assert.equal(exact([wild, 93, 52, 106]).length, 0);
+const run = (rs) => rs.map((r, i) => card(r, i % 2));
+assert.equal(exact(run([14, 2, 3, 4, 5]))[0].p, 5);
+assert.equal(exact(run([12, 13, 14, 2, 3])).length, 0);
+assert.equal(exact([...pair(14), ...pair(2), ...pair(3)])[0].t, "pairs");
+assert.equal(
+  exact([...pair(3), ...pair(4), card(3, 2), card(4, 2)])[0].t,
+  "plates",
+);
+const same = [
+  ...pair(7),
+  card(7, 2),
+  card(7, 3),
+  card(7) + 54,
+  card(7, 1) + 54,
+];
+const bombs = [
+  same.slice(0, 4),
+  same.slice(0, 5),
+  [3, 4, 5, 6, wild],
+  same,
+  [52, 53, 106, 107],
+].map((h) => exact(h).find((a) => a.b));
+for (let i = 1; i < bombs.length; i++) {
+  assert(G.beats(bombs[i], bombs[i - 1]));
+  assert(!G.beats(bombs[i], bombs[i]));
+}
+assert.equal(bombs[2].s, 0);
+const adv = G.advance;
+assert.deepEqual(adv([13, 8], 0, [0, 2, 1, 3]).next, [14, 8]);
+for (let n = 14; n <= 16; n++) {
+  assert.equal(adv([n, 14], 0, [2, 1, 0, 3]).win, 0);
+  assert.deepEqual(adv([n, 14], 0, [0, 1, 3, 2]).next, [
+    n === 16 ? 2 : n + 1,
+    14,
+  ]);
+  assert.deepEqual(adv([n, 14], 1, [0, 2, 1, 3]).next, [n, 15]);
+}
+assert.deepEqual(adv([16, 5], 0, [1, 3, 0, 2]).next, [2, 8]);
+assert(G.exchange([[], [], [], [53, 107]], [0, 1, 2, 3]).exempt);
+assert(G.exchange([[], [53], [], [107]], [0, 2, 1, 3]).exempt);
+assert.deepEqual(
+  G.exchangeCards({ hand: [wild, 12, 11], l: 2, phase: "give" }),
+  [12],
+);
+assert.deepEqual(
+  G.exchangeCards({ hand: [wild, 12, 8], l: 2, phase: "return" }),
+  [8],
+);
+const x = G.create("relay");
+Object.assign(x, { hands: [[3], [5], [6], [7]], turn: 0 });
+const play = (g, h) => G.act(g, G.choices(G.view(g), h)[0]);
+play(x, [3]);
+play(x, []);
+play(x, []);
+play(x, []);
+assert.equal(x.turn, 2);
+assert.equal(x.top, null);
+play(x, [6]);
+assert.equal(x.phase, "end");
+assert.equal(x.result.next[0], 5);
+let count = 0,
+  deals = 0;
+for (let seed = 0; seed < 12; seed++) {
+  const g = G.create(seed, [0, 1, 2, 2]);
+  while (true) {
+    if (g.phase === "end") {
+      deals++;
+      if (g.result.win !== null) break;
+      G.next(g);
+    }
+    const v = G.view(g);
+    assert(!("hands" in v || "seed" in v || "deck" in v));
+    const d = G.policy(v, g.bots[g.turn]);
+    if (d.alt)
+      assert(
+        G.choices(v, d.alt.cards).some(
+          (a) => a.t === d.alt.t && a.r === d.alt.r,
+        ),
+      );
+    G.act(g, d.a, d);
+    const all = g.hands
+      .flat()
+      .concat(
+        g.events.filter((e) => e.phase === "play").flatMap((e) => e.a.cards),
+      );
+    assert.equal(all.length, 108);
+    assert.equal(new Set(all).size, 108);
+    if (++count > 100000) throw Error("runaway");
+  }
+  const replay = G.create(seed, g.bots);
+  for (const r of JSON.parse(JSON.stringify(g.history))) {
+    if (replay.phase === "end") G.next(replay);
+    for (const e of r.events) G.act(replay, e.a, e.why);
+    assert.deepEqual(replay.result, r.result);
+    assert.deepEqual(replay.finish, r.finish);
+  }
+}
+console.log({ deals, count });
+// Tied double tribute goes to the payer nearest first counterclockwise.
+{
+  const g = G.create("tribute");
+  Object.assign(g, {
+    phase: "give",
+    turn: 3,
+    prior: [0, 2, 3, 1],
+    pay: [3, 1],
+    hands: [[2], [12], [3], [25]],
+  });
+  play(g, [25]);
+  play(g, [12]);
+  assert.equal(g.gifts[0].from, 1);
+  assert.deepEqual(g.hands[0], [12, 2]);
+  play(g, [2]);
+  play(g, [3]);
+  assert.equal(g.turn, 1);
+  assert.equal(g.phase, "play");
+}

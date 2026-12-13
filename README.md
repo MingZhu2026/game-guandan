@@ -1,0 +1,11 @@
+# Moonrise · 月下掼蛋
+
+Open index.html in a browser. Choose English with EN. No network or installation is needed. You sit at the bottom with Lin opposite. The gold heart marks the active wild rank. Tap exposed card corners, then Play. If a selection has several legal meanings, choose one to commit it. Hint selects cards only if requested.
+
+Try seed 1000089. Select the wild 2♥, both 7s and both 9s, then choose the triple you want. At each settlement inspect Strategy review. Use History to review earlier deals. The lobby retains an ongoing match and the last finished one in the current browser, subject to local storage permissions and capacity. Export completed deals as JSON before clearing storage or moving files. The export is for analysis. The in-game reviewer reads local records.
+
+## Development
+
+Run `node build.js` to regenerate the standalone HTML. Run `node test.js` for rules, conservation, deterministic action replay and scoring. Run `python browser_test.py` with Playwright and Chromium for the offline interaction checks. Run `node bench.js > results.jsonl` to repeat the paired simulation. Node 24 was used. No runtime dependencies.
+
+Draft 2 is preserved in BRIEF.md and BRIEF.zh-CN.md. When teammates finish first and second, the two remaining seats both pay tribute. Their display order is seat order. An isolated wild plays at face value, two unaccompanied wild hearts form a level pair, and a matching joker pair can accompany a triple. Computer players sample representative card choices for each shape. A human may select specific physical copies. Strong play is a heuristic and still needs human review.

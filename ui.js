@@ -1,0 +1,987 @@
+const $ = (s) => document.querySelector(s),
+  app = $("main"),
+  modal = $("dialog");
+function read(key) {
+  try {
+    return JSON.parse(localStorage.getItem("gd1-" + key));
+  } catch {
+    return null;
+  }
+}
+function write(key, x) {
+  try {
+    localStorage.setItem("gd1-" + key, JSON.stringify(x));
+  } catch {
+    toast(t("Local save unavailable", "无法保存到本机"));
+  }
+}
+let zh = read("zh") ?? true,
+  sound = read("sound") ?? true,
+  saved = read("live"),
+  g = null,
+  sel = [],
+  timer,
+  ctx,
+  advice,
+  reviewData,
+  dealNo,
+  seat,
+  phase,
+  idx,
+  toastTimer,
+  fast = false;
+const t = (en, cn) => (zh ? cn : en),
+  rand = () => String(Math.floor(1e6 + Math.random() * 9e6));
+let draft = { seed: rand(), bots: [2, 1, 2, 1] };
+const player = (i) =>
+  t(["You", "Rui", "Lin", "Mei"][i], ["你", "阿瑞", "小林", "阿梅"][i]);
+const team = (i) => (i ? t("Rivals", "对方") : t("Us", "我方"));
+const symbols = "♣♦♠♥",
+  rank = (r) =>
+    [
+      "",
+      "",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "J",
+      "Q",
+      "K",
+      "A",
+      t("SJ", "小王"),
+      t("BJ", "大王"),
+    ][r];
+const level = (n) => (n >= 14 ? "A" + (n - 13) : rank(n));
+const label = (c) => rank(G.rank(c)) + (symbols[G.suit(c)] || "");
+const names = (a) => a.map(label).join(" ");
+const btn = (id, s, cls = "", attrs = "") =>
+  '<button data-act="' +
+  id +
+  '" class="' +
+  cls +
+  '" ' +
+  attrs +
+  ">" +
+  s +
+  "</button>";
+const action = (a) =>
+  ({
+    give: t("Tribute", "进贡"),
+    return: t("Return", "还贡"),
+    play: t("Play", "出牌"),
+    pass: t("Pass", "过牌"),
+    one: t("Single", "单张"),
+    pair: t("Pair", "对子"),
+    three: t("Triple", "三张"),
+    run: t("Straight", "顺子"),
+    plates: t("Two triples", "钢板"),
+    pairs: t("Three pairs", "三连对"),
+    house: t("Full house", "三带二"),
+    bomb: t("Bomb", "炸弹"),
+    flush: t("Straight flush", "同花顺"),
+    crown: t("Four jokers", "天王炸"),
+  })[a];
+function desc(a) {
+  return (
+    action(a.t) +
+    (a.r && a.t !== "crown"
+      ? " · " +
+        (a.t === "bomb" ? a.b + "×" : "") +
+        rank(a.r) +
+        (a.extra ? " + " + rank(a.extra) : "") +
+        (a.s >= 0 ? symbols[a.s] : "")
+      : "") +
+    (a.as?.length
+      ? "  ✦→" +
+        a.as.map((r) => rank(r) + (a.s >= 0 ? symbols[a.s] : "")).join(" ")
+      : "")
+  );
+}
+const explain = (k) =>
+  ({
+    random: t("A random legal play.", "从合法选项中随机选择。"),
+    forced: t("Only one option in the candidate set.", "候选中只有这一项。"),
+    give: t(
+      "Pay the highest eligible rank. Prefer to keep groups intact.",
+      "进贡最大的非逢人配，尽量保留组合。",
+    ),
+    return: t(
+      "Favor a low eligible card to limit what the rival receives.",
+      "优先还小牌，减少对方获得的牌力。",
+    ),
+    finish: t(
+      "Empty this hand now and secure a finishing place.",
+      "一次出完，锁定名次。",
+    ),
+    yield: t(
+      "Let your partner keep control. A rival may still beat the play.",
+      "把牌权留给搭档，对手仍有可能压住。",
+    ),
+    save: t(
+      "Save strong cards. Passing risks giving up the lead.",
+      "保存实力，代价是可能让出牌权。",
+    ),
+    simple: t(
+      "Favor shedding more cards at a lower rank.",
+      "倾向用较小点数多走牌。",
+    ),
+    block: t(
+      "A rival has at most two cards left. Contest control, especially on A3.",
+      "有对手只剩一两张牌，优先争夺牌权，A3 时更重视牌力。",
+    ),
+    feed: t(
+      "Lead the same number as your partner holds. They might be able to finish.",
+      "出牌张数与搭档余牌数相同，搭档可能借机走完。",
+    ),
+    overtake: t(
+      "Overtaking a partner spends team control.",
+      "压搭档可能浪费己方的牌权。",
+    ),
+    group: t(
+      "Shed a group while favoring low ranks and preserving bombs.",
+      "成组走牌，优先小牌，保留炸弹。",
+    ),
+    spend: t(
+      "This spends a wild, a bomb or part of a bomb. Weigh that cost against gaining control.",
+      "这会消耗逢人配、炸弹或拆炸，需要权衡牌权。",
+    ),
+    low: t(
+      "Use a low single and conserve stronger cards.",
+      "先出小牌，保留大牌。",
+    ),
+  })[k] || "";
+function toast(s) {
+  clearTimeout(toastTimer);
+  $("#toast").textContent = s;
+  toastTimer = setTimeout(() => ($("#toast").textContent = ""), 3000);
+}
+function tone(n = 450) {
+  if (!sound) return;
+  try {
+    ctx ??= new AudioContext();
+    ctx.resume();
+    let o = ctx.createOscillator(),
+      a = ctx.createGain();
+    o.frequency.value = n;
+    o.connect(a);
+    a.connect(ctx.destination);
+    a.gain.value = 0.055;
+    a.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.27);
+    o.start();
+    o.stop(ctx.currentTime + 0.28);
+  } catch {}
+}
+function openBox(title, body) {
+  modal.innerHTML =
+    "<header><b>" +
+    title +
+    "</b>" +
+    btn("close", "×", "icon", 'aria-label="' + t("Close", "关闭") + '"') +
+    "</header><article>" +
+    body +
+    "</article>";
+  if (!modal.open) modal.showModal();
+  modal.scrollTop = 0;
+}
+function scene() {
+  let trees = "";
+  for (let i = 0; i < 65; i++) {
+    let x = (i * 163) % 1200,
+      y = 460 + 100 * Math.sin(x / 315) + 22 * Math.sin(x / 42),
+      h = 23 + ((i * 7) % 48);
+    trees +=
+      '<path fill="#142335" d="M' +
+      x +
+      " " +
+      y +
+      "l-12 8 12 -" +
+      h +
+      " 11 " +
+      h +
+      'Z"/>';
+  }
+  return `<svg class="scene" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+ <defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#16223d"/><stop offset=".55" stop-color="#805575"/><stop offset="1" stop-color="#eda071"/></linearGradient><linearGradient id="moon" x2="0" y2="1"><stop stop-color="#fff1c3"/><stop offset="1" stop-color="#ff986e"/></linearGradient></defs>
+ <path fill="url(#sky)" d="M0 0H1200V700H0Z"/><circle cx="353" cy="287" r="205" fill="#ffc88a" opacity=".08"/><circle cx="353" cy="287" r="180" fill="url(#moon)"/>
+ ${Array.from({ length: 62 }, (_, i) => '<circle cx="' + ((97 * i) % 1200) + '" cy="' + ((i * 67) % 350) + '" r="' + (1 + (i % 2) * 0.6) + '" fill="#ffe7bb" opacity=".55"/>').join("")}
+ <path fill="#864f65" d="M0 303L80 239 145 323 223 293 354 414 480 311 532 341 690 205 825 314 1020 175 1200 300V700H0Z"/>
+ <path fill="#523e5c" d="M0 213Q110 288 200 403L298 365 440 470 580 354 641 399 805 306 970 386 1200 230V700H0Z"/>
+ <path fill="#302f4b" d="M0 315Q135 362 242 480L505 545Q630 473 783 402L843 448 980 350 1200 287V700H0Z"/>
+ ${trees}<path fill="#142335" d="M0 440Q340 655 636 526T1200 346V700H0Z"/>
+ <g fill="#222239" transform="translate(123 337)"><path d="M-22 95V0H22V95M0 -66L5 -35Q17 -16 51 -18L30 -7H-30L-51 -18Q-17 -16 -5 -35Z"/>${[0, 31, 62].map((y) => '<path transform="translate(0 ' + y + ')" d="M-33 0H33V24H-33ZM-28 12Q-38 24 -61 18L-42 30H42L61 18Q38 24 28 12Z"/><path fill="#ffbe74" d="M-12 ' + (y + 3) + "h6v9h-6zM6 " + (y + 3) + 'h6v9H6z"/>').join("")}</g>
+ <g fill="none" stroke="#502e42" stroke-width="3" stroke-linecap="round"><path d="M404 176q13 -1 19 8q5 -15 19 -17M461 208q9 -1 13 6q4 -11 14 -12M425 220q7 0 11 5q3 -9 12 -10"/></g></svg>`;
+}
+function avatar(i) {
+  const colors = ["#d57463", "#6993ba", "#e7b46c", "#8e85b3"];
+  return (
+    '<svg viewBox="0 0 60 60" class="avatar"><circle cx="30" cy="30" r="29" fill="' +
+    colors[i] +
+    '"/><path fill="#312537" d="M9 12L25 20Q30 18 36 20L51 12 48 30Q56 53 30 54Q4 53 12 30Z"/><path fill="#fff1d8" d="M13 29Q21 23 30 33Q39 23 47 29Q49 48 30 50Q11 48 13 29"/><path fill="#281d2b" d="M27 39h6l-3 4z"/><g fill="#2d2439"><circle cx="21" cy="34" r="3"/><circle cx="39" cy="34" r="3"/></g><path stroke="' +
+    colors[i] +
+    '" stroke-width="3" d="M16 39h7m14 0h7"/><text x="30" y="18" text-anchor="middle" font-size="16" fill="#fff3ca">' +
+    ["✦", "♠", "✿", "☾"][i] +
+    "</text></svg>"
+  );
+}
+function head() {
+  return (
+    "<nav><strong>☾　" +
+    t("Moonrise", "月下掼蛋") +
+    "</strong><div>" +
+    (g
+      ? btn("log", t("History", "记录"))
+      : btn("archive", t("Review", "复盘"))) +
+    btn("rules", t("Rules", "规则")) +
+    btn("lang", zh ? "EN" : "中") +
+    btn(
+      "sound",
+      sound ? "♫" : "♩̸",
+      "",
+      'aria-label="' + t("Sound", "声音") + '"',
+    ) +
+    (g ? btn("menu", "☰") : "") +
+    "</div></nav>"
+  );
+}
+const difficulty = (i) =>
+  t(["Easy", "Medium", "Hard"][i], ["简单", "中等", "困难"][i]);
+function home() {
+  return (
+    '<div class="home"><div class="hero"><small>✦　' +
+    t("掼 蛋", "M O O N R I S E") +
+    "　✦</small><h1>" +
+    t("Guandan", "掼 蛋") +
+    "</h1><p>" +
+    t(
+      "Two decks · Two teams · Three chances at ace",
+      "双副牌　·　四人搭档　·　三次打 A",
+    ) +
+    "</p></div><section>" +
+    (saved ? btn("resume", t("Resume match", "继续比赛"), "gold full") : "") +
+    "<h2>" +
+    t("Your table", "牌桌设置") +
+    "</h2>" +
+    [2, 3, 1]
+      .map(
+        (i) =>
+          "<label>" +
+          avatar(i) +
+          "<b>" +
+          player(i) +
+          "<small>" +
+          (i === 2 ? t("Partner", "搭档") : t("Rival", "对手")) +
+          '</small></b><select data-bot="' +
+          i +
+          '">' +
+          [0, 1, 2]
+            .map(
+              (d) =>
+                '<option value="' +
+                d +
+                '" ' +
+                (d === draft.bots[i] ? "selected" : "") +
+                ">" +
+                difficulty(d) +
+                "</option>",
+            )
+            .join("") +
+          "</select></label>",
+      )
+      .join("") +
+    "<label>" +
+    t("Shuffle seed", "洗牌种子") +
+    '<input id="seed" inputmode="numeric" maxlength="12" value="' +
+    draft.seed +
+    '">' +
+    btn("roll", "⚄") +
+    "</label>" +
+    btn("start", t("Deal cards  →", "开始发牌  →"), "gold full") +
+    "</section></div>"
+  );
+}
+function card(c, hand = false) {
+  let r = G.rank(c),
+    s = G.suit(c),
+    w = G.wild(c, g.l),
+    red = s === 1 || s === 3 || r === 16;
+  let content =
+    "<b>" +
+    (r > 14 ? (r === 16 ? t("BJ", "大") : t("SJ", "小")) : rank(r)) +
+    "<i>" +
+    (symbols[s] || "★") +
+    "</i></b><em>" +
+    (w ? "✦" : symbols[s] || "★") +
+    "</em>";
+  let cls =
+    "card " +
+    (red ? "red " : "") +
+    (w ? "wild " : r === g.l ? "level " : "") +
+    (hand && sel.includes(c) ? "chosen" : "");
+  return hand
+    ? btn(
+        "c" + c,
+        content,
+        cls,
+        'aria-pressed="' +
+          sel.includes(c) +
+          '" aria-label="' +
+          label(c) +
+          (w ? t(" wild", " 逢人配") : "") +
+          '"',
+      )
+    : '<span class="' + cls + '">' + content + "</span>";
+}
+function hand() {
+  let cards = g.hands[0],
+    n = Math.ceil(
+      cards.length / (innerWidth < 520 ? 10 : innerWidth < 900 ? 16 : 28),
+    ),
+    size = Math.ceil(cards.length / n);
+  return Array.from({ length: n }, (_, i) => {
+    let a = cards.slice(i * size, (i + 1) * size);
+    return (
+      '<div class="row" style="--n:' +
+      a.length +
+      '">' +
+      a.map((c) => card(c, true)).join("") +
+      "</div>"
+    );
+  }).join("");
+}
+function seatBox(i) {
+  const finish = g.finish.indexOf(i);
+  return (
+    '<div class="seat p' +
+    i +
+    (g.turn === i && g.phase !== "end" ? " active" : "") +
+    '">' +
+    avatar(i) +
+    "<div>" +
+    player(i) +
+    "<small>" +
+    (finish >= 0
+      ? "#" + (finish + 1)
+      : (i === 2 ? t("Partner ", "搭档 ") : "") + g.hands[i].length) +
+    "</small></div></div>"
+  );
+}
+function display(a) {
+  return (
+    '<div class="pile" style="--n:' +
+    a.cards.length +
+    '">' +
+    a.cards.map((c) => card(c)).join("") +
+    "</div>"
+  );
+}
+const myTurn = () => g && g.phase !== "end" && g.turn === 0;
+function table() {
+  const last = g.events.at(-1),
+    me = myTurn(),
+    end = g.phase === "end";
+  const top = g.top;
+  let info = end
+    ? t("Deal complete", "本局已结束")
+    : g.phase !== "play"
+      ? player(g.turn) + " · " + action(g.phase)
+      : top
+        ? player(top.seat) + " · " + desc(top)
+        : player(g.turn) + t(" leads", "领出");
+  let msg = last
+    ? player(last.seat) +
+      " · " +
+      desc(last.a) +
+      (last.to !== undefined ? " → " + player(last.to) : "") +
+      (last.relay !== undefined
+        ? " → " + player(last.relay) + t(" leads", "领出")
+        : "")
+    : g.exempt
+      ? t("Tribute waived", "抗贡")
+      : t("Opening play", "首出");
+  if (top)
+    msg = g.events
+      .slice(-4)
+      .map(
+        (e) =>
+          "<span>" +
+          player(e.seat) +
+          " " +
+          (e.a.t === "pass" ? t("passed", "过") : names(e.a.cards)) +
+          "</span>",
+      )
+      .join("");
+  const options = me && sel.length ? G.choices(G.view(g), sel) : [];
+  let status = sel.length
+    ? options.length
+      ? options.length > 1
+        ? t("Choose meaning", "选择牌型")
+        : desc(options[0])
+      : t("No valid play", "不能这样出")
+    : me
+      ? g.phase === "give"
+        ? t("Highest non-wild", "选最大非逢人配")
+        : g.phase === "return"
+          ? t("Return a low card", "选择还贡牌")
+          : top
+            ? t("Beat or pass", "压牌或过牌")
+            : t("Choose a lead", "请选择首出牌")
+      : "";
+  return (
+    '<div class="board"><div class="scores"><span>' +
+    t("Deal ", "第 ") +
+    g.num +
+    t("", " 局") +
+    "</span>" +
+    [0, 1]
+      .map(
+        (i) =>
+          '<span class="' +
+          (i === g.active ? "lit" : "") +
+          '">' +
+          (i === g.active ? "◆ " : "") +
+          team(i) +
+          " <b>" +
+          level(g.levels[i]) +
+          "</b></span>",
+      )
+      .join("") +
+    '<span class="lit">♥ ' +
+    rank(g.l) +
+    ' ✦</span></div><div class="felt">' +
+    [1, 2, 3].map(seatBox).join("") +
+    '<div class="center"><strong>' +
+    info +
+    "</strong>" +
+    (top ? display(top) : '<div class="seal">月</div>') +
+    '<small class="trail">' +
+    msg +
+    "</small></div></div>" +
+    '<div class="rack"><div class="line"><span>' +
+    player(0) +
+    " · " +
+    g.hands[0].length +
+    (g.finish.includes(0) ? " #" + (g.finish.indexOf(0) + 1) : "") +
+    "</span><b>" +
+    status +
+    "</b>" +
+    btn("speed", fast ? "2×" : "1×") +
+    '</div><div class="hand">' +
+    hand() +
+    "</div><footer>" +
+    (end
+      ? btn("result", t("Results", "结算"), "gold")
+      : me
+        ? btn("hint", t("Hint", "建议")) +
+          btn("clear", t("Clear", "重选")) +
+          (top ? btn("pass", t("Pass", "过牌")) : "") +
+          btn("play", action(g.phase), "gold")
+        : "<span>" +
+          player(g.turn) +
+          t(" is thinking…", "思考中…") +
+          "</span>") +
+    "</footer></div></div>"
+  );
+}
+function draw() {
+  document.documentElement.lang = zh ? "zh-CN" : "en";
+  app.className = g ? "playing" : "";
+  app.innerHTML = scene() + head() + (g ? table() : home());
+}
+function report(r) {
+  const x = r.result;
+  return (
+    "<h3>" +
+    r.finish.map(player).join(" → ") +
+    "</h3>" +
+    [0, 1]
+      .map(
+        (i) => team(i) + "　" + level(r.levels[i]) + " → " + level(x.next[i]),
+      )
+      .join("<br>") +
+    "<p>" +
+    (x.win !== null
+      ? team(x.win) + t(" won at ace!", "打 A 成功，赢得比赛！")
+      : x.failed
+        ? team(r.active) +
+          (r.levels[r.active] === 16
+            ? t(" failed A3 and returns to 2.", "第三次打 A 失败，退回 2。")
+            : t(" failed at ace.", "未能通过 A。"))
+        : team(x.side) +
+          t(" earned ", "升 ") +
+          (5 - x.place) +
+          t(" levels, capped at ace.", " 级，最高到 A。")) +
+    "</p>"
+  );
+}
+function result() {
+  const over = g.result.win !== null;
+  openBox(
+    over ? t("Match complete", "比赛结束") : t("Deal complete", "本局结算"),
+    report(g.history.at(-1)) +
+      btn("review", t("Strategy review", "策略复盘"), "full") +
+      btn("export", t("Export completed deals", "导出已完成牌局"), "full") +
+      btn(
+        over ? "home" : "next",
+        over ? t("Lobby", "返回大厅") : t("Next deal →", "下一局 →"),
+        "full gold",
+      ),
+  );
+}
+function record() {
+  return { version: g.version, seed: g.seed, bots: g.bots, history: g.history };
+}
+function save() {
+  if (g.phase === "end" && g.result.win !== null) {
+    saved = null;
+    write("live", null);
+    write("archive", record());
+  } else {
+    saved = g;
+    write("live", g);
+  }
+}
+function tick() {
+  clearTimeout(timer);
+  draw();
+  if (g.phase === "end") {
+    save();
+    tone(880);
+    result();
+    return;
+  }
+  if (myTurn()) {
+    save();
+    tone(640);
+    return;
+  }
+  function run() {
+    if (modal.open) {
+      timer = setTimeout(run, 250);
+      return;
+    }
+    G.step(g);
+    tone(g.events.at(-1).a.t === "pass" ? 240 : 400);
+    tick();
+  }
+  timer = setTimeout(run, fast ? 310 : 900);
+}
+function commit(a) {
+  if (!myTurn()) return;
+  G.act(g, a);
+  sel = [];
+  tone();
+  tick();
+}
+function historyBox() {
+  openBox(
+    t("History", "记录"),
+    (g.history.length
+      ? btn("review", t("Strategy review", "策略复盘")) +
+        btn("export", t("Export", "导出"))
+      : "") +
+      "<p>" +
+      t("Deal ", "牌局 ") +
+      g.num +
+      " · " +
+      g.seed +
+      (g.exempt ? t(" · Tribute waived", " · 抗贡") : "") +
+      "</p>" +
+      g.events
+        .slice()
+        .reverse()
+        .map(
+          (e, i) =>
+            "<p>" +
+            (g.events.length - i) +
+            " · " +
+            player(e.seat) +
+            (e.to !== undefined ? " → " + player(e.to) : "") +
+            "　" +
+            desc(e.a) +
+            " " +
+            names(e.a.cards) +
+            "</p>",
+        )
+        .join(""),
+  );
+}
+const moveText = (a) => "<b>" + desc(a) + "</b>　" + names(a.cards);
+function why(d) {
+  return (
+    "<p>" +
+    moveText(d.a) +
+    "</p><p>" +
+    explain(d.reason) +
+    "</p>" +
+    (d.alt
+      ? "<hr><small>" +
+        t("Alternative", "备选") +
+        "</small><p>" +
+        moveText(d.alt) +
+        "</p>" +
+        explain(d.other)
+      : "") +
+    "<p><small>" +
+    t(
+      "Other hands and future actions are unknown.",
+      "其他手牌及之后的选择仍未知。",
+    ) +
+    "</small></p>"
+  );
+}
+function showReview(data) {
+  reviewData = data;
+  dealNo = data.history.length - 1;
+  seat = 2;
+  phase = "play";
+  idx = 0;
+  review();
+}
+function select(id, options, val) {
+  return (
+    '<select id="' +
+    id +
+    '">' +
+    options
+      .map(
+        ([k, v]) =>
+          '<option value="' +
+          k +
+          '" ' +
+          (k === val ? "selected" : "") +
+          ">" +
+          v +
+          "</option>",
+      )
+      .join("") +
+    "</select>"
+  );
+}
+function review() {
+  const r = reviewData.history[dealNo],
+    list = r.events.filter(
+      (e) => (seat < 0 || seat === e.seat) && (!phase || phase === e.phase),
+    );
+  idx = Math.max(0, Math.min(idx, list.length - 1));
+  const e = list[idx];
+  let body =
+    '<div class="filters">' +
+    select(
+      "deal",
+      reviewData.history.map((d, i) => [i, t("Deal ", "局 ") + d.num]),
+      dealNo,
+    ) +
+    select(
+      "seat",
+      [[-1, t("All", "全部")], ...[0, 1, 2, 3].map((i) => [i, player(i)])],
+      seat,
+    ) +
+    select(
+      "phase",
+      [
+        ["", t("All", "全部")],
+        ...["give", "return", "play"].map((p) => [p, action(p)]),
+      ],
+      phase,
+    ) +
+    "</div>";
+  if (e) {
+    const v = {
+      ...e,
+      turn: e.seat,
+      l: r.l,
+      levels: r.levels,
+      active: r.active,
+    };
+    body +=
+      '<div class="filters">' +
+      btn("prev", "←") +
+      '<input aria-label="Move" id="move" type="range" min="0" max="' +
+      (list.length - 1) +
+      '" value="' +
+      idx +
+      '">' +
+      (idx + 1) +
+      "/" +
+      list.length +
+      btn("forward", "→") +
+      "</div><h3>" +
+      player(e.seat) +
+      " · " +
+      action(e.phase) +
+      "　♥ " +
+      rank(r.l) +
+      "</h3><p>" +
+      names(e.hand) +
+      "</p>" +
+      (e.top
+        ? "<small>" +
+          t("To beat", "要压的牌") +
+          " · " +
+          player(e.top.seat) +
+          " " +
+          desc(e.top) +
+          " " +
+          names(e.top.cards) +
+          "</small>"
+        : "") +
+      (e.why
+        ? why(e.why)
+        : "<p>" +
+          t("You chose", "实际选择") +
+          " · " +
+          moveText(e.a) +
+          "</p><h3>" +
+          t("Retrospective advice", "复盘建议") +
+          "</h3>" +
+          why(G.policy(v))) +
+      "<details><summary>" +
+      t("All hands at this point", "当时的全知视角") +
+      "</summary>" +
+      [0, 1, 2, 3]
+        .map((i) => {
+          const hand = r.deck.slice(i * 27, i * 27 + 27);
+          for (const m of r.events) {
+            if (m === e) break;
+            if (m.seat === i)
+              for (let c of m.a.cards) hand.splice(hand.indexOf(c), 1);
+            if (m.to === i) hand.push(...m.a.cards);
+          }
+          return (
+            "<p>" + player(i) + " · " + names(G.sorted(hand, r.l)) + "</p>"
+          );
+        })
+        .join("") +
+      "</details>";
+  } else
+    body +=
+      "<p>" +
+      t("No such decisions in this deal.", "本局没有此类决策。") +
+      "</p>";
+  openBox(
+    t("Strategy review", "策略复盘"),
+    body +
+      "<details><summary>" +
+      t("Later result", "后续结果") +
+      "</summary>" +
+      report(r) +
+      "</details>" +
+      btn("export", t("Export", "导出"), "full") +
+      (g?.phase === "end"
+        ? btn("result", t("Back to results", "返回结算"), "full")
+        : ""),
+  );
+}
+function start() {
+  draft.seed ||= rand();
+  g = G.create(draft.seed, draft.bots.slice());
+  sel = [];
+  tick();
+}
+document.oninput = (e) => {
+  if (e.target.id === "seed")
+    draft.seed = e.target.value = e.target.value.replace(/\D/g, "");
+};
+document.onchange = (e) => {
+  const { id, value, dataset } = e.target;
+  if (dataset.bot) {
+    draft.bots[dataset.bot] = +value;
+    return;
+  }
+  if (id === "seat") seat = +value;
+  else if (id === "deal") dealNo = +value;
+  else if (id === "phase") phase = value;
+  else if (id !== "move") return;
+  idx = id === "move" ? +value : 0;
+  review();
+};
+document.onclick = (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  const id = b.dataset.act,
+    wasReview = !!$("#move") || !!$("#deal");
+  if (modal.open) modal.close();
+  if (id === "lang") {
+    zh = !zh;
+    write("zh", zh);
+    draw();
+  }
+  if (id === "sound") {
+    sound = !sound;
+    write("sound", sound);
+    tone();
+    draw();
+  }
+  if (id === "rules") openBox(t("Rules", "玩法规则"), rules[+zh]);
+  if (id === "roll") {
+    draft.seed = rand();
+    draw();
+  }
+  if (id === "start") {
+    tone(490);
+    if (saved)
+      openBox(
+        t("Replace saved match?", "替换未完成的比赛？"),
+        btn("replace", t("Start over", "重新开始"), "full gold"),
+      );
+    else start();
+  }
+  if (id === "replace") start();
+  if (id === "resume") {
+    g = saved;
+    sel = [];
+    tick();
+  }
+  if (id === "menu")
+    openBox(
+      t("Table", "牌桌"),
+      "<p>" +
+        t("Seed ", "种子 ") +
+        g.seed +
+        "</p>" +
+        [2, 3, 1]
+          .map((i) => player(i) + " · " + difficulty(g.bots[i]))
+          .join("<br>") +
+        btn("home", t("Back to lobby", "返回大厅"), "full gold"),
+    );
+  if (id === "home") {
+    clearTimeout(timer);
+    save();
+    g = null;
+    draft.seed = rand();
+    draw();
+  }
+  if (id === "speed") {
+    fast = !fast;
+    draw();
+  }
+  if (id === "result") result();
+  if (id === "next") {
+    G.next(g);
+    sel = [];
+    save();
+    tick();
+  }
+  if (id === "log") historyBox();
+  if (id === "review") showReview(record());
+  if (id === "archive") {
+    const recent = read("archive");
+    if (!saved?.history.length && !recent)
+      toast(t("Complete a deal to review it.", "打完一局即可复盘。"));
+    else
+      openBox(
+        t("Review", "复盘"),
+        (saved?.history.length
+          ? btn(
+              "ongoing",
+              t("Current match", "当前比赛") + " · " + saved.seed,
+              "full",
+            )
+          : "") +
+          (recent
+            ? btn(
+                "recent",
+                t("Last finished match", "上场比赛") + " · " + recent.seed,
+                "full",
+              )
+            : ""),
+      );
+  }
+  if (id === "ongoing") showReview(saved);
+  if (id === "recent") showReview(read("archive"));
+  if (id === "prev" || id === "forward") {
+    idx += id === "prev" ? -1 : 1;
+    review();
+  }
+  if (id === "export") {
+    const data = wasReview ? reviewData : record(),
+      el = document.createElement("a");
+    el.download = "guandan-" + data.seed + ".json";
+    el.href = URL.createObjectURL(
+      new Blob(
+        [
+          JSON.stringify({
+            version: data.version,
+            seed: data.seed,
+            bots: data.bots,
+            history: data.history,
+          }),
+        ],
+        { type: "application/json" },
+      ),
+    );
+    el.click();
+    setTimeout(() => URL.revokeObjectURL(el.href), 2000);
+  }
+  if (!myTurn()) return;
+  if (/^c\d+$/.test(id)) {
+    const c = +id.slice(1);
+    sel = sel.includes(c)
+      ? sel.filter((k) => k !== c)
+      : g.phase === "play"
+        ? [...sel, c]
+        : [c];
+    draw();
+  }
+  if (id === "clear") {
+    sel = [];
+    draw();
+  }
+  if (id === "hint") {
+    advice = G.policy(G.view(g));
+    openBox(
+      t("Advisor", "出牌建议"),
+      why(advice) +
+        btn(
+          "select",
+          advice.a.cards.length
+            ? t("Select cards", "选中建议牌")
+            : t("Back to table", "返回牌桌"),
+          "gold full",
+        ),
+    );
+  }
+  if (id === "select") {
+    sel = advice.a.cards.slice();
+    draw();
+  }
+  if (id === "pass" && g.top) commit({ t: "pass", cards: [] });
+  if (id === "play") {
+    const opts = G.choices(G.view(g), sel).filter((a) => a.t !== "pass");
+    if (!opts.length)
+      toast(
+        g.phase === "play"
+          ? g.top
+            ? t(
+                "Beat the same type or use a stronger bomb.",
+                "请用同型大牌或更大的炸弹。",
+              )
+            : t("Select a valid opening combination.", "请选择合法的首出牌型。")
+          : t(
+              "Select an eligible card. Try Hint.",
+              "请选择合规的牌，可查看建议。",
+            ),
+      );
+    else if (opts.length === 1) commit(opts[0]);
+    else
+      openBox(
+        t("Play as…", "选择牌型并打出"),
+        "<p>" +
+          names(sel) +
+          "</p>" +
+          opts.map((a, i) => btn("as" + i, desc(a), "full")).join(""),
+      );
+  }
+  if (/^as\d+$/.test(id)) commit(G.choices(G.view(g), sel)[+id.slice(2)]);
+};
+window.addEventListener("pagehide", () => {
+  if (g) save();
+});
+window.onresize = () => draw();
+draw();
