@@ -30,3 +30,9 @@ node compare.js 250 gd-reserve-v1 /tmp/gd-old.cjs > paired.jsonl
 Easy, Medium, Hard and the advisor pass when their partner holds the highest play, unless they can empty their hand immediately. This includes passing to receive the next lead after a partner goes out unbeaten (接风). A rival taking control reopens normal responses. Human choices remain unrestricted.
 
 To repeat the paired comparison, save the previous engine with `git show 1c4e528:engine.js > /tmp/gd03.cjs` and run `node partner_bench.js /tmp/gd03.cjs`. Both policies see identical information at each measured decision. Forced passes are excluded.
+
+## Hand planning · v0.5.0-playtest
+
+[Play online](https://mingzhu2026.github.io/game-guandan/) or open index.html offline. Select Hard · Planner (困难 · 规划) for any computer seat. The default partner uses it, with Medium opponents. Set both opponents to Hard for a stronger challenge. Advice also uses the planner. It compares possible groups in the remaining hand using only the acting player's view. Easy and Medium retain their previous policies.
+
+[4B research](https://github.com/MingZhu2026/game-guandan/tree/a8b5e34/research/4b) won 792 of 1,000 seat-swapped matches against [previous Hard](https://github.com/MingZhu2026/game-guandan/tree/21f24b5). This measures automated teams. Human playtesting is underway. Save a replay with the deal and turn number for any surprising play.

@@ -155,6 +155,10 @@ const explain = (k) =>
       "Shed a group while favoring low ranks and preserving bombs.",
       "成组走牌，优先小牌，保留炸弹。",
     ),
+    plan: t(
+      "I compared how the remaining cards fit together. This play balances the strength spent now against the groups and bombs I can keep.",
+      "我比较了不同出法后剩下的牌能怎么组合。这手牌兼顾了当前的出牌代价和之后能保留的牌型与炸弹。",
+    ),
     reserve: t(
       "Keep the wild heart available for bombs. A cheaper play or a pass avoids using it now.",
       "保留逢人配，优先组炸弹。此时可以过牌或用普通牌。",
@@ -390,7 +394,7 @@ function head() {
   );
 }
 const difficulty = (i) =>
-  t(["Easy", "Medium", "Hard"][i], ["简单", "中等", "困难"][i]);
+  t(["Easy", "Medium", "Hard · Planner"][i], ["简单", "中等", "困难 · 规划"][i]);
 function home() {
   return (
     '<div class="home"><div class="hero"><small>✦　' +

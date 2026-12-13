@@ -243,3 +243,17 @@ for (const difficulty of [0, 1, 2])
       ),
     );
   }
+
+// The 4A control split this straight flush. The planner keeps it.
+{
+  const v = {
+    phase: "play", turn: 3, active: 0, levels: [6, 2], l: 6,
+    counts: [27, 27, 21, 9], top: null,
+    hand: G.sorted([55, 2, 3, 4, 5, 74, 10, 24, 50], 6),
+  };
+  const d = G.policy(v);
+  assert.equal(d.reason, "plan");
+  assert.equal(d.a.r, 9);
+  assert.equal(d.alt.r, 3);
+  assert(d.remaining < d.alternative);
+}
