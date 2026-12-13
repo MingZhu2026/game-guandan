@@ -198,3 +198,48 @@ console.log({ deals, count });
     "pass",
   );
 }
+
+// The current top play, not the original lead, controls partner etiquette.
+for (const difficulty of [0, 1, 2])
+  for (let turn = 0; turn < 4; turn++) {
+    const partner = (turn + 2) % 4;
+    const top = { ...exact([1])[0], seat: partner };
+    const v = {
+      turn,
+      phase: "play",
+      l: 2,
+      top,
+      counts: [5, 5, 5, 5],
+      hand: [2, 15, 28, 41, 9],
+      active: 0,
+      levels: [16, 2],
+    };
+    v.counts[(turn + 1) % 4] = 1;
+    const pick = G.policy(v, difficulty);
+    assert.equal(pick.a.t, "pass");
+    assert.equal(pick.reason, "yield");
+    assert(G.choices(v).some((a) => a.b));
+    assert.equal(
+      G.policy({ ...v, hand: [9] }, difficulty).reason,
+      "finishPartner",
+    );
+    assert.equal(
+      G.policy({ ...v, hand: [2, 15, 28, 41] }, difficulty).a.t,
+      "bomb",
+    );
+    assert.equal(
+      G.policy(
+        { ...v, top: { ...top, p: 17, r: 16 }, hand: [2, 9] },
+        difficulty,
+      ).reason,
+      "forced",
+    );
+    v.counts[partner] = 0;
+    assert.equal(G.policy(v, difficulty).reason, "relay");
+    const rival = { ...v, top: { ...top, seat: (turn + 1) % 4 } };
+    assert(
+      !["yield", "relay", "finishPartner"].includes(
+        G.policy(rival, difficulty).reason,
+      ),
+    );
+  }

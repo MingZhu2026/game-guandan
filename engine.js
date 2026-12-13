@@ -256,11 +256,30 @@ const G = (() => {
     let all = choices(v),
       { turn, hand, top, counts, l } = v,
       partner = (turn + 2) % 4;
+    // Partnership is a shared convention, even for the random player.
+    // Respond to the current winning seat, not the original leader.
+    if (v.phase === "play" && top?.seat === partner) {
+      const finish = all.find((a) => a.cards.length === hand.length);
+      const alternative = all.find((a) => a.cards.length);
+      if (finish)
+        return {
+          a: finish,
+          reason: "finishPartner",
+          alt: pass(),
+          other: "yield",
+        };
+      if (!alternative) return { a: pass(), reason: "forced" };
+      return {
+        a: pass(),
+        reason: counts[partner] === 0 ? "relay" : "yield",
+        alt: alternative,
+        other: "overtake",
+      };
+    }
     const random = rng(hand.join(".") + "/" + turn + "/" + (top?.r || 0));
     let threat = counts.some((n, i) => i % 2 !== turn % 2 && n > 0 && n <= 2);
     const freq = range(17).map(() => 0);
     hand.forEach((c) => freq[rank(c)]++);
-    const ally = top && top.seat === partner;
     const lastTry = v.levels[v.active] === 16;
     // Value physical wild hearts, including when played at face value.
     const wilds = hand.filter((c) => wild(c, l)).length;
@@ -270,7 +289,7 @@ const G = (() => {
     const ordinary = all.some(
       (a) => a.cards.length && !a.b && !a.cards.some((c) => wild(c, l)),
     );
-    const emergency = threat && top && !ally;
+    const emergency = threat && top;
     const holdWild =
       hasReserve && !emergency && (top || ordinary || all.some((a) => a.b));
     function rate(a) {
@@ -283,10 +302,9 @@ const G = (() => {
           v.phase,
         ];
       if (n === hand.length) return [1000, "finish"];
-      if (!n) return [d === 2 && ally ? 500 : 0, ally ? "yield" : "save"];
+      if (!n) return [0, "save"];
       if (d === 1) return [25 + n * 3 - a.p - (a.b ? 15 : 0), "simple"];
       const used = a.cards.filter((c) => wild(c, l)).length;
-      if (ally) return [-100, "overtake"];
       // Keep a wild for bombs unless going out, blocking an imminent finish
       // or left with no alternative on lead. A pass is a legal alternative.
       if (used && !a.b && holdWild) return [-300, "wildCost"];

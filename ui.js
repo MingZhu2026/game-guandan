@@ -119,8 +119,16 @@ const explain = (k) =>
       "Empty this hand now and secure a finishing place.",
       "一次出完，锁定名次。",
     ),
+    finishPartner: t(
+      "Beat the partner’s play only because this empties the entire hand and secures a finishing place.",
+      "这手牌能一次走完，锁定名次，因此破例压搭档。"
+    ),
+    relay: t(
+      "Your partner is out. Pass to inherit the lead if no rival beats their last play.",
+      "搭档已出完。选择过牌，若无人压住搭档的最后一手，就能接风。"
+    ),
     yield: t(
-      "Let your partner keep control. A rival may still beat the play.",
+      "Pass to leave your partner ahead and save your cards. A rival may still respond.",
       "把牌权留给搭档，对手仍有可能压住。",
     ),
     save: t(

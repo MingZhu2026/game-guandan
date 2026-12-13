@@ -24,3 +24,9 @@ To compare with the previous engine in the Git checkout, run the following.
 git show d94c383:engine.js > /tmp/gd-old.cjs
 node compare.js 250 gd-reserve-v1 /tmp/gd-old.cjs > paired.jsonl
 ```
+
+## Partnership · v0.4
+
+Easy, Medium, Hard and the advisor pass when their partner holds the highest play, unless they can empty their hand immediately. This includes passing to receive the next lead after a partner goes out unbeaten (接风). A rival taking control reopens normal responses. Human choices remain unrestricted.
+
+To repeat the paired comparison, save the previous engine with `git show 1c4e528:engine.js > /tmp/gd03.cjs` and run `node partner_bench.js /tmp/gd03.cjs`. Both policies see identical information at each measured decision. Forced passes are excluded.
