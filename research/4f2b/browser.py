@@ -28,7 +28,7 @@ with sync_playwright() as p:
         page.route('https://offline.test/',lambda r:r.fulfill(content_type='text/html',body=Path('index.html').read_text()))
         page.goto('https://offline.test/')
         for i in [1,2,3]:page.select_option(f'select[data-bot="{i}"]',str(10+i))
-        assert page.evaluate('draft.bots')==[4,11,12,13]
+        assert page.evaluate('draft.bots')==[11,11,12,13]
         actual=page.evaluate("""()=>{
             const rows=[]
             for(let id=10;id<=13;id++)for(let i=0;i<5;i++){

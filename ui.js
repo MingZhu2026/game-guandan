@@ -3,14 +3,14 @@ const $ = (s) => document.querySelector(s),
   modal = $("dialog");
 function read(key) {
   try {
-    return JSON.parse(localStorage.getItem("gd-surplus-" + key));
+    return JSON.parse(localStorage.getItem("gd1-" + key));
   } catch {
     return null;
   }
 }
 function write(key, x) {
   try {
-    localStorage.setItem("gd-surplus-" + key, JSON.stringify(x));
+    localStorage.setItem("gd1-" + key, JSON.stringify(x));
   } catch {
     toast(t("Local save unavailable", "无法保存到本机"));
   }
