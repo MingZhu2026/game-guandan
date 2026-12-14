@@ -257,3 +257,35 @@ for (const difficulty of [0, 1, 2])
   assert.equal(d.alt.r, 3);
   assert(d.remaining < d.alternative);
 }
+
+// Public counts reset each deal. Reconstruct the same evidence for review.
+{
+  const g = G.create("gd4d1-audit-1", [2, 2, 2, 2]);
+  const reasons = new Set();
+  while (g.result?.win == null) {
+    if (g.phase === "end") {
+      G.next(g);
+      assert.deepEqual(G.view(g).played, []);
+      continue;
+    }
+    const v = G.view(g);
+    const d = G.policy(v);
+    if (d.evidence) {
+      reasons.add(d.reason);
+      assert.equal(d.evidence.unseen, 108 - v.played.length - v.hand.length);
+      if (d.reason === "secureExit") {
+        assert(!d.evidence.bombPossible && !d.evidence.higher);
+        for (const [i, h] of g.hands.entries())
+          if (i !== v.turn) assert.equal(G.moves(h, v.l, d.a).length, 0);
+      }
+    }
+    G.step(g);
+  }
+  assert(reasons.has("count") && reasons.has("secureExit"));
+  for (const r of g.history)
+    r.events.forEach((e, i) => {
+      const v = { ...e, l: r.l, levels: r.levels, active: r.active,
+        turn: e.seat, played: G.seen(r.events.slice(0, i)) };
+      assert.deepEqual(G.policy(v), e.why);
+    });
+}

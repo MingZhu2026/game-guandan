@@ -155,6 +155,14 @@ const explain = (k) =>
       "Shed a group while favoring low ranks and preserving bombs.",
       "成组走牌，优先小牌，保留炸弹。",
     ),
+    count: t(
+      "I weighed the groups left in hand against the replies still possible among unseen cards.",
+      "结合已出的牌，权衡剩余手牌的组合和其他玩家可能的应对。",
+    ),
+    secureExit: t(
+      "No unseen cards can beat this play, even with a bomb. I can finish on my next lead.",
+      "根据已出的牌，没有人能压过这一手，炸弹也不行。下次领出时就能走完。",
+    ),
     plan: t(
       "I compared how the remaining cards fit together. This play balances the strength spent now against the groups and bombs I can keep.",
       "我比较了不同出法后剩下的牌能怎么组合。这手牌兼顾了当前的出牌代价和之后能保留的牌型与炸弹。",
@@ -394,7 +402,7 @@ function head() {
   );
 }
 const difficulty = (i) =>
-  t(["Easy", "Medium", "Hard · Planner"][i], ["简单", "中等", "困难 · 规划"][i]);
+  t(["Easy", "Medium", "Hard · Counting"][i], ["简单", "中等", "困难 · 记牌"][i]);
 function home() {
   return (
     '<div class="home"><div class="hero"><small>✦　' +
@@ -764,6 +772,14 @@ function why(d) {
     moveText(d.a) +
     "</p><p>" +
     explain(d.reason) +
+    (d.evidence
+      ? "<br>" + t("Unseen cards", "未见牌") + " " + Number(d.evidence.unseen) +
+        " · " + t("Wild hearts", "逢人配") + " " + Number(d.evidence.unseenWilds) +
+        "<br>" + t("Higher ordinary strengths of this shape", "同牌型更高的普通点数种类") +
+        " " + Number(d.evidence.higher) + " · " +
+        (d.evidence.bombPossible ? t("A stronger bomb may exist", "可能有炸弹能压过") :
+          t("No bomb can beat it", "没有炸弹能压过"))
+      : "") +
     (d.reserve?.bomb
       ? "<br>" +
         t("One bomb still available", "保留的炸弹示例") +
@@ -847,6 +863,7 @@ function review() {
     const v = {
       ...e,
       turn: e.seat,
+      played: G.seen(r.events.slice(0, r.events.indexOf(e))),
       l: r.l,
       levels: r.levels,
       active: r.active,
