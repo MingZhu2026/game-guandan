@@ -121,11 +121,11 @@ const explain = (k) =>
     ),
     finishPartner: t(
       "Beat the partner’s play only because this empties the entire hand and secures a finishing place.",
-      "这手牌能一次走完，锁定名次，因此破例压搭档。"
+      "这手牌能一次走完，锁定名次，因此破例压搭档。",
     ),
     relay: t(
       "Your partner is out. Pass to inherit the lead if no rival beats their last play.",
-      "搭档已出完。选择过牌，若无人压住搭档的最后一手，就能接风。"
+      "搭档已出完。选择过牌，若无人压住搭档的最后一手，就能接风。",
     ),
     yield: t(
       "Pass to leave your partner ahead and save your cards. A rival may still respond.",
@@ -237,8 +237,157 @@ function openBox(title, body) {
   if (!modal.open) modal.showModal();
   modal.scrollTop = 0;
 }
-let lotus = read("lotus") ?? true,
+const themes = {
+  premium: ["✦", "Premium Dark", "暗夜星河"],
+  lotus: ["✿", "Lotus", "荷塘"],
+  moon: ["☾", "Moonrise", "月下"],
+  jade: ["山", "Jade Peaks", "青山"],
+  lantern: ["◇", "Lanterns", "灯火"],
+};
+let theme = read("theme"),
   settling = false;
+if (!Object.hasOwn(themes, theme))
+  theme = read("lotus") === false ? "moon" : "lotus";
+
+// Reuse War's deterministic star field, cached across turns.
+let stars;
+function premiumSky() {
+  if (stars) return stars;
+  const c = document.createElement("canvas"),
+    g = c.getContext("2d"),
+    w = (c.width = 1500),
+    h = (c.height = 900);
+  let seed = 42,
+    r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let [x, y, radius, color] of [
+    [0.5, 0.48, 0.55, "#282057"],
+    [0.96, 0.7, 0.36, "#431586"],
+    [0.02, 0.28, 0.28, "#2c1471"],
+  ]) {
+    let bg = g.createRadialGradient(x * w, y * h, 0, x * w, y * h, radius * w);
+    bg.addColorStop(0, color);
+    bg.addColorStop(1, "transparent");
+    g.fillStyle = bg;
+    g.fillRect(0, 0, w, h);
+  }
+  for (let i = 0; i < 18000; i++) {
+    let x = r() * w,
+      y = r() * h;
+    if (i > 1000) {
+      let t = x / w;
+      y =
+        h *
+        (0.88 -
+          0.68 * t +
+          0.15 * Math.sin(6 * t) +
+          (r() + r() + r() - 1.5) * 0.19);
+      g.fillStyle = "rgba(167,112,255," + 0.13 * r() + ")";
+      g.fillRect(x, y, 2, 2);
+    } else {
+      g.fillStyle = "rgba(229,225,255," + r() * 0.85 + ")";
+      g.fillRect(x, y, 1, 1);
+      if (i % 45 === 0) {
+        g.fillRect(x - 3, y, 7, 1);
+        g.fillRect(x, y - 3, 1, 7);
+      }
+    }
+  }
+  return (stars = '<img class="scene" alt="" src="' + c.toDataURL() + '">');
+}
+function landscape(id) {
+  if (id === "premium") return premiumSky();
+  if (id === "moon") return scene();
+  if (id === "lotus") return pond();
+  const jade = id === "jade";
+  const ridges = Array.from({ length: 5 }, (_, i) => {
+    const path = Array.from({ length: 151 }, (_, j) => {
+      const x = j * 8,
+        y =
+          360 +
+          i * 83 +
+          72 * Math.sin(x / 109 + i * 4) +
+          39 * Math.cos(x / 48 - i) +
+          10 * Math.sin(x / 9 + i * 11) +
+          6 * Math.cos(x * 3);
+      return "L" + x + " " + Math.round(y);
+    }).join("");
+    return (
+      '<path d="M0 750' +
+      path +
+      'V750Z" fill="' +
+      ["#74aba3", "#468787", "#286866", "#16484c", "#0b3139"][i] +
+      '"/>'
+    );
+  }).join("");
+  const lamps = [
+    [66, 255, 1.25],
+    [201, 137, 0.7],
+    [539, 111, 0.55],
+    [660, 212, 0.85],
+    [1080, 220, 1],
+    [1160, 410, 0.55],
+    [318, 585, 0.48],
+    [477, 644, 0.65],
+    [129, 523, 0.35],
+    [828, 148, 0.62],
+  ]
+    .map(
+      ([x, y, s]) =>
+        `<g transform="translate(${x} ${y}) scale(${s})"><circle r="166" fill="url(#halo)"/><path d="M0 -600V-52M0 52V111" stroke="#e49751" stroke-width="3"/><ellipse rx="55" ry="58" fill="url(#lamp)"/><g fill="none" stroke="#b43326"><ellipse rx="34" ry="58"/><ellipse rx="13" ry="58"/></g><path d="M-20 -56H20M-20 56H20M0 78V116" stroke="#ffc672" stroke-width="9"/></g>`,
+    )
+    .join("");
+  return `<svg class="scene" viewBox="0 0 1200 750" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>
+ <linearGradient id="dusk" x2="0" y2="1"><stop stop-color="${jade ? "#276b71" : "#280f28"}"/><stop offset=".55" stop-color="${jade ? "#ffebc3" : "#892937"}"/><stop offset="1" stop-color="${jade ? "#99c4ba" : "#250d21"}"/></linearGradient>
+ <radialGradient id="halo"><stop stop-color="#ff7721" stop-opacity=".58"/><stop offset="1" stop-color="#ff6415" stop-opacity="0"/></radialGradient>
+ <radialGradient id="lamp"><stop stop-color="#ffdc86"/><stop offset="1" stop-color="#ed3821"/></radialGradient></defs>
+ <rect width="1200" height="750" fill="url(#dusk)"/>
+ ${jade ? '<circle cx="331" cy="277" r="110" fill="#fff5d1"/>' + ridges : lamps}</svg>`;
+}
+function settings() {
+  const tiles = Object.entries(themes)
+    .map(([id, [, en, cn]]) => {
+      const art = (id === "lotus" ? pond().replace("0 0 1200 750", "40 10 640 300") : landscape(id)).replace(
+        /(id="|url\(#|href="#)/g,
+        "$1mini-" + id + "-",
+      );
+      return btn(
+        "theme",
+        art + "<span>" + t(en, cn) + "</span>",
+        "tile",
+        'data-theme="' + id + '" aria-pressed="' + (theme === id) + '"',
+      );
+    })
+    .join("");
+  openBox(
+    t("Settings", "设置"),
+    '<div class="preferences"><h3>' +
+      t("Table theme", "牌桌主题") +
+      '</h3><div class="themes">' +
+      tiles +
+      "</div>" +
+      btn(
+        "sound",
+        t("Sound", "音效") +
+          "<b>" +
+          (sound ? t("On", "开启") : t("Off", "关闭")) +
+          "</b>",
+        "full audio-setting",
+        'aria-pressed="' + sound + '"',
+      ) +
+      (g
+        ? "<p>" +
+          t("Seed ", "种子 ") +
+          g.seed +
+          "</p>" +
+          [2, 3, 1]
+            .map((i) => player(i) + " · " + difficulty(g.bots[i]))
+            .join("<br>") +
+          btn("home", t("Back to lobby", "返回大厅"), "full")
+        : "") +
+      btn("close", t("Done", "完成"), "gold full") +
+      "</div>",
+  );
+}
 function pond() {
   const flower = Array.from(
     { length: 12 },
@@ -377,36 +526,43 @@ function avatar(i) {
     "</text></svg>"
   );
 }
-function themeButton() {
-  return btn("theme", lotus ? t("☾ Night", "☾ 夜景") : t("✿ Lotus", "✿ 荷塘"));
-}
 function head() {
   return (
     "<nav><strong>" +
-    (lotus ? t("✿  Lotus", "✿  荷塘掼蛋") : t("☾  Moonrise", "☾  月下掼蛋")) +
+    (themes[theme][0] + " " + t(themes[theme][1], themes[theme][2] + "掼蛋")) +
     "</strong><div>" +
     (g
       ? btn("log", t("History", "记录"))
       : btn("archive", t("Review", "复盘"))) +
-    (!g ? themeButton() : "") +
     btn("rules", t("Rules", "规则")) +
     btn("lang", zh ? "EN" : "中") +
     btn(
-      "sound",
-      sound ? "♫" : "♩̸",
-      "",
-      'aria-label="' + t("Sound", "声音") + '"',
+      "menu",
+      '<span aria-hidden="true">⚙︎</span> <span>' +
+        t("Settings", "设置") +
+        "</span>",
+      "gear",
+      'aria-label="' + t("Settings", "设置") + '"',
     ) +
-    (g ? btn("menu", "☰") : "") +
     "</div></nav>"
   );
 }
 const difficulty = (i) =>
-  t(["Easy", "Medium", "Hard · Counting"][i], ["简单", "中等", "困难 · 记牌"][i]);
+  t(
+    ["Easy", "Medium", "Hard · Counting"][i],
+    ["简单", "中等", "困难 · 记牌"][i],
+  );
 function home() {
   return (
     '<div class="home"><div class="hero"><small>✦　' +
-    t("掼 蛋", lotus ? "L O T U S" : "M O O N R I S E") +
+    t(
+      "掼 蛋",
+      themes[theme][1]
+        .toUpperCase()
+        .split(" ")
+        .map((w) => w.split("").join(" "))
+        .join("　"),
+    ) +
     "　✦</small><h1>" +
     t("Guandan", "掼 蛋") +
     "</h1><p>" +
@@ -644,8 +800,9 @@ function table() {
 function draw() {
   document.documentElement.lang = zh ? "zh-CN" : "en";
   app.className = g ? "playing" : "";
-  document.body.classList.toggle("lotus", lotus);
-  app.innerHTML = (lotus ? pond() : scene()) + head() + (g ? table() : home());
+  document.body.classList.toggle("lotus", theme === "lotus");
+  document.body.dataset.skin = theme;
+  app.innerHTML = landscape(theme) + head() + (g ? table() : home());
 }
 function report(r) {
   const x = r.result;
@@ -773,12 +930,25 @@ function why(d) {
     "</p><p>" +
     explain(d.reason) +
     (d.evidence
-      ? "<br>" + t("Unseen cards", "未见牌") + " " + Number(d.evidence.unseen) +
-        " · " + t("Wild hearts", "逢人配") + " " + Number(d.evidence.unseenWilds) +
-        "<br>" + t("Higher ordinary strengths of this shape", "同牌型更高的普通点数种类") +
-        " " + Number(d.evidence.higher) + " · " +
-        (d.evidence.bombPossible ? t("A stronger bomb may exist", "可能有炸弹能压过") :
-          t("No bomb can beat it", "没有炸弹能压过"))
+      ? "<br>" +
+        t("Unseen cards", "未见牌") +
+        " " +
+        Number(d.evidence.unseen) +
+        " · " +
+        t("Wild hearts", "逢人配") +
+        " " +
+        Number(d.evidence.unseenWilds) +
+        "<br>" +
+        t(
+          "Higher ordinary strengths of this shape",
+          "同牌型更高的普通点数种类",
+        ) +
+        " " +
+        Number(d.evidence.higher) +
+        " · " +
+        (d.evidence.bombPossible
+          ? t("A stronger bomb may exist", "可能有炸弹能压过")
+          : t("No bomb can beat it", "没有炸弹能压过"))
       : "") +
     (d.reserve?.bomb
       ? "<br>" +
@@ -975,16 +1145,29 @@ document.onclick = (e) => {
   if (!b) return;
   const id = b.dataset.act,
     wasReview = !!$("#move") || !!$("#deal");
+  if (id === "theme" || id === "sound") {
+    if (id === "theme") {
+      theme = b.dataset.theme;
+      write("theme", theme);
+      draw();
+      modal
+        .querySelectorAll(".tile")
+        .forEach((tile) => tile.setAttribute("aria-pressed", tile === b));
+    } else {
+      sound = !sound;
+      write("sound", sound);
+      tone();
+      b.setAttribute("aria-pressed", sound);
+      b.querySelector("b").textContent = sound
+        ? t("On", "开启")
+        : t("Off", "关闭");
+    }
+    return;
+  }
   if (modal.open) modal.close();
   if (id === "lang") {
     zh = !zh;
     write("zh", zh);
-    draw();
-  }
-  if (id === "sound") {
-    sound = !sound;
-    write("sound", sound);
-    tone();
     draw();
   }
   if (id === "rules") openBox(t("Rules", "玩法规则"), rules[+zh]);
@@ -1007,24 +1190,7 @@ document.onclick = (e) => {
     sel = [];
     tick();
   }
-  if (id === "theme") {
-    lotus = !lotus;
-    write("lotus", lotus);
-    draw();
-  }
-  if (id === "menu")
-    openBox(
-      t("Table", "牌桌"),
-      "<p>" +
-        t("Seed ", "种子 ") +
-        g.seed +
-        "</p>" +
-        [2, 3, 1]
-          .map((i) => player(i) + " · " + difficulty(g.bots[i]))
-          .join("<br>") +
-        themeButton() +
-        btn("home", t("Back to lobby", "返回大厅"), "full gold"),
-    );
+  if (id === "menu") settings();
   if (id === "home") {
     clearTimeout(timer);
     settling = false;

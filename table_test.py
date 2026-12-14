@@ -7,10 +7,15 @@ with sync_playwright() as p:
   page.route('https://offline.test/',lambda r:r.fulfill(content_type='text/html',body=Path('index.html').read_text()))
   page.goto('https://offline.test/')
   if w>500:page.click('[data-act=lang]')
-  page.click('[data-act=theme]')
-  assert page.evaluate('!lotus')
-  page.click('[data-act=theme]')
-  page.screenshot(path=f'/tmp/lotusHome{w}.png',full_page=True)
+  page.click('[data-act=menu]')
+  for skin in ['moon','jade','lantern','premium']:
+   page.click(f'[data-theme={skin}]')
+   assert page.locator('body').get_attribute('data-skin')==skin
+  page.screenshot(path=f'/tmp/settings{w}.png')
+  page.click('dialog .gold')
+  page.reload()
+  assert page.locator('body').get_attribute('data-skin')=='premium'
+  page.screenshot(path=f'/tmp/premium{w}.png')
   page.evaluate("""()=>{
     g=G.create('seat-demo');g.turn=0
     const play=cards=>G.act(g,G.choices(G.view(g),cards)[0])
@@ -28,6 +33,14 @@ with sync_playwright() as p:
     }
     draw()
   }""")
+  page.screenshot(path=f'/tmp/dark{w}.png')
+  page.evaluate("sel=[g.hands[0][0]];draw()")
+  state=page.evaluate("JSON.stringify([g,sel])")
+  page.click('[data-act=menu]')
+  page.click('[data-theme=lotus]')
+  page.click('dialog .gold')
+  assert page.evaluate("JSON.stringify([g,sel])")==state
+  page.evaluate("sel=[];draw()")
   assert page.locator('.move').count()==4
   assert page.locator('.m1 .passed').count()==1
   assert page.locator('.high.m3').count()==1
