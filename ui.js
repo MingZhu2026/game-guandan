@@ -32,7 +32,7 @@ let zh = read("zh") ?? true,
   fast = false;
 const t = (en, cn) => (zh ? cn : en),
   rand = () => String(Math.floor(1e6 + Math.random() * 9e6));
-let draft = { seed: rand(), bots: [2, 1, 2, 1] };
+let draft = { seed: rand(), bots: [2, 2, 2, 2] };
 const player = (i) =>
   t(["You", "Rui", "Lin", "Mei"][i], ["你", "阿瑞", "小林", "阿梅"][i]);
 const team = (i) => (i ? t("Rivals", "对方") : t("Us", "我方"));

@@ -147,7 +147,7 @@ const G = (() => {
     if (levels[side] < 14) next[side] = Math.min(14, levels[side] + 5 - place);
     return { next, side, place, win, failed };
   }
-  function create(seed, bots = [2, 1, 2, 1]) {
+  function create(seed, bots = [2, 2, 2, 2]) {
     return {
       version: 1,
       seed: String(seed),

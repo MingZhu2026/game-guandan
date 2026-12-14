@@ -8,7 +8,7 @@ with sync_playwright() as p:
         page.route('https://offline.test/',lambda r:r.fulfill(content_type='text/html',body=Path('index.html').read_text()))
         page.goto('https://offline.test/')
         page.evaluate("""()=>{
-          g=G.create(15)
+          g=G.create(15,[2,1,2,1])
           while(g.finish.length<2) G.step(g)
           theme="premium";zh=innerWidth<500;draw()
         }""")
