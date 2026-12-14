@@ -1,0 +1,51 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guandan · Bomb or pass?</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:930px;padding:clamp(14px,4vw,38px);font:16px/1.5 system-ui;background:#0b2223;color:#f8f3e2}
+header,nav,.buttons{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}h1{font:normal clamp(38px,7vw,65px) Georgia;margin:14px 0 0}h2{font-size:18px;margin:6px 0}p{margin:9px 0 16px}
+small,summary{color:#a9d4c6}header{color:#fad692;letter-spacing:2px;font-size:12px}button,select{border:1px solid #547974;background:#173739;color:white;font:inherit;border-radius:10px;padding:9px 15px;cursor:pointer}button:hover,button:focus{border-color:#f5c77f}
+section,article{border:1px solid #345657;border-radius:18px;padding:clamp(12px,3vw,24px);margin:16px 0;background:#123031}
+.buttons button{flex:1;font-weight:600}.buttons button:first-child{background:#ffcf86;color:#132829}
+.cards{display:flex;gap:4px;flex-wrap:wrap;margin:7px 0 18px}
+i{display:inline-grid;place-items:center;color:#132829;background:#fff8e7;border-radius:5px;min-width:37px;padding:5px 3px;font:bold 18px/1.6 Georgia;font-style:normal}
+.red{color:#b62c42}.used{box-shadow:inset 0 -5px #e39523}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+strong{color:#ffcf86}summary{cursor:pointer}details p{font-size:14px;border-top:1px solid #345657;padding-top:5px}
+@media(max-width:540px){.pair{display:block}i{font-size:16px;min-width:32px}nav{gap:4px}nav>*{padding:8px;font-size:14px}}
+</style>
+<header>GUANDAN　 /　 4F <span>DECISION LAB</span></header>
+<h1>Bomb or pass?</h1>
+<p>Try a decision from a real simulation. Both paths start with the same cards. After your choice, Counting plays every seat to the end of the deal.</p>
+<nav><button onclick="go(-1)">← Back</button><select aria-label="Position" id="pick" onchange="show(+this.value)"></select><button onclick="go(1)">Next →</button></nav>
+<main></main><div id="answer" aria-live="polite"></div>
+<footer><small>120 positions from the first ten held-out seeds. Each result shows one hidden deal and one continuation policy. A choice that wins here may lose with different hidden cards.</small></footer>
+<script>
+const data=/*DATA*/,main=document.querySelector('main'),pick=document.querySelector('#pick'),answer=document.querySelector('#answer')
+let pos=0,r
+const rank=n=>['','','2','3','4','5','6','7','8','9','10','J','Q','K','A'][n]
+const face=c=>c%54>=52?(c%54===52?'SJ':'BJ'):rank(c%54%13+2)+'♣♦♠♥'[Math.floor(c%54/13)]
+const label=s=>['You','Next rival','Partner','Other rival'][(s-r.turn+4)%4]
+const cards=(list,mark=false)=>'<div class="cards">'+list.map(c=>'<i class="'+(/[♥♦]|BJ/.test(face(c))?'red ':'')+(mark&&r.bomb.includes(c)?'used':'')+'">'+face(c)+'</i>').join('')+'</div>'
+data.forEach((_,j)=>pick.add(new Option('Case '+(j+1)+' / '+data.length,j)))
+function go(n){show((pos+n+data.length)%data.length);window.scrollTo(0,0)}
+function show(j){
+ pos=j;r=data[j];pick.value=j;answer.innerHTML=''
+ main.innerHTML=`<section><small>gd4f-data-${r.i}　·　Deal ${r.deal}　·　Move ${r.move}　·　Level ${rank(r.l)}</small>
+ <p>${[1,2,3].map(n=>{const s=(r.turn+n)%4;return label(s)+' <strong>'+r.counts[s]+'</strong>'}).join('　')}</p>
+ <h2>${label(r.top.seat)} played</h2>${cards(r.top.cards)}
+ <h2>Your hand · ${r.hand.length} cards</h2>${cards(r.hand,true)}
+ <p><small>Gold marks the candidate bomb. SJ and BJ are the small and big jokers.</small></p>
+ <div class="buttons"><button onclick="reveal(true)">Use bomb</button><button onclick="reveal(false)">Pass</button></div></section>`
+}
+function branch(b,title){
+ return `<article><h2>${title} · ${b.score>0?'+':''}${b.score}</h2><strong>${b.score>0?'Your team wins':'Rivals win'}</strong><p>${b.finish.map(label).join(' → ')}</p><details><summary>Follow ${b.actions.length} actions</summary>${b.actions.map(([s,c])=>'<p>'+label(s)+' · '+(c.map(face).join(' ')||'Pass')+'</p>').join('')}</details></article>`
+}
+function reveal(use){
+ const action=x=>x?'Bomb':'Pass'
+ answer.innerHTML=`<strong>You chose ${action(use)}</strong>　·　Counting ${action(r.base)}　·　4F ${action(r.delta>0)}<br>
+ <small>Predicted bomb advantage ${r.delta.toFixed(2)} steps. The winner earns 1–3 nominal steps by partner placement. Scores use your team’s perspective.</small>
+ <div class="pair">${branch(r.play,'Bomb')}${branch(r.pass,'Pass')}</div>`
+ answer.scrollIntoView({block:'nearest'})
+}
+show(0)
+</script></html>
