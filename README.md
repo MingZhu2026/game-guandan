@@ -2,7 +2,11 @@
 
 [Play Guandan online · 在线玩掼蛋](https://mingzhu2026.github.io/game-guandan/)
 
-Lotus is the default. Switch to Moonrise from the lobby or table menu. Cards and passes stay beside each seat until replaced by that seat’s next action or until the round ends. The diamond marks the current highest play. After the closing pass, all four positions pause briefly before clearing.
+## v0.7.0
+
+Open Settings in the lobby or during play to choose Premium Dark, Lotus (default), Moonrise, Jade Peaks or Lanterns, adjust sound and check the version. All three computer seats default to Hard. Saved matches retain their chosen levels.
+
+Finishing medals keep the zero count visible. Your Pass clears when another player plays cards. The diamond marks the highest play. After the closing pass the table pauses briefly before clearing.
 
 Open index.html in a browser. Choose English with EN. No network or installation is needed. You sit at the bottom with Lin opposite. The gold heart marks the active wild rank. Tap exposed card corners, then Play. If a selection has several legal meanings, choose one to commit it. Hint selects cards only if requested.
 
