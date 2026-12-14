@@ -3,14 +3,14 @@ const $ = (s) => document.querySelector(s),
   modal = $("dialog");
 function read(key) {
   try {
-    return JSON.parse(localStorage.getItem("gd4f2-" + key));
+    return JSON.parse(localStorage.getItem("gd4f2b-" + key));
   } catch {
     return null;
   }
 }
 function write(key, x) {
   try {
-    localStorage.setItem("gd4f2-" + key, JSON.stringify(x));
+    localStorage.setItem("gd4f2b-" + key, JSON.stringify(x));
   } catch {
     toast(t("Local save unavailable", "无法保存到本机"));
   }
@@ -392,8 +392,8 @@ function settings() {
           btn("home", t("Back to lobby", "返回大厅"), "full")
         : "") +
       "<details><summary>" + t("Bomb timing styles", "炸弹时机策略") + "</summary><p>" +
-      t("When choosing between a bomb and a pass, higher thresholds save more bombs. Always bomb and Always pass apply only to this choice. Leads, ordinary replies and partner play stay the same. The Advisor uses the 4F baseline.",
-        "只在炸与过之间选择时生效。门槛越高，越倾向于留炸弹。逢机必炸和逢机必过也只影响这种选择。领出、普通跟牌和配合搭档的规则不变。出牌建议使用 4F 基准。") +
+      t("Stage only lowers the threshold as the deal progresses. Spend surplus is more willing to bomb with three or more bombs and protects the last one. Protect surplus reverses that preference. Last resort saves bombs until a finish or an all-bomb exit. All four intervene against a leader with 1–3 cards. Only bomb-or-pass decisions change. The Advisor uses 4F.",
+        "按阶段策略随牌局推进降低出炸门槛。多炸多用策略会留最后一炸，有三炸及以上时更主动。多炸少用策略相反。最后关头策略留炸至能收尾或只剩炸弹。四种策略都会在对方领牌者仅剩一至三张时拦截。只影响炸与过的选择，出牌建议沿用 4F 基准。") +
       "</p></details>" +
       btn("close", t("Done", "完成"), "gold full") +
       '<small class="game-version">' +
@@ -568,8 +568,8 @@ function head() {
 }
 const difficulty = (i) =>
   t(
-    ["Easy", "Medium", "Hard · Counting", "Hard · Forecast", "4F · Baseline", "Always bomb", "Selective +0.15", "Balanced +0.27", "Patient +0.45", "Always pass"][i],
-    ["简单", "中等", "困难 · 记牌", "困难 · 预测", "4F · 基准", "逢机必炸", "择机 +0.15", "均衡 +0.27", "谨慎 +0.45", "逢机必过"][i],
+    ["Easy", "Medium", "Hard · Counting", "Hard · Forecast", "4F · Baseline", "Always bomb", "Selective +0.15", "Balanced +0.27", "Patient +0.45", "Always pass", "Stage only", "Spend surplus", "Protect surplus", "Last resort"][i],
+    ["简单", "中等", "困难 · 记牌", "困难 · 预测", "4F · 基准", "逢机必炸", "择机 +0.15", "均衡 +0.27", "谨慎 +0.45", "逢机必过", "按阶段", "多炸多用", "多炸少用", "最后关头"][i],
   );
 function home() {
   return (
@@ -606,7 +606,7 @@ function home() {
           '</small></b><select data-bot="' +
           i +
           '">' +
-          [0, 1, 2, 3, 5, 4, 6, 7, 8, 9]
+          [4, 10, 11, 12, 13, 0, 1, 2, 3, 5, 6, 7, 8, 9]
             .map(
               (d) =>
                 '<option value="' +
@@ -958,7 +958,10 @@ function timingText(d,v) {
   const title = "<b>" + t("4F · Bomb or pass?", "4F · 炸还是过？") + "</b><br>";
   if (!v) return title;
   const left = v.hand.filter(c=>!bomb.cards.includes(c));
-  const reserve = G.moves(left,v.l).some(a=>a.b);
+  const before=G.inventory(v.hand,v.l), remaining=G.inventory(left,v.l);
+  const reserve=remaining>0;
+  const stock=t("Independent bombs if played", "若出炸弹，独立炸弹数") + " · " + before + " → " + remaining;
+  const style=d.style ? difficulty(d.style)+" · " : "";
   const extra = bomb.t==="bomb" ? left.filter(c=>G.rank(c)===bomb.r).length : 0;
   const after = G.moves(left,v.l,null,true).length
     ? t("If the bomb holds, you can lead the rest in one play.", "若无人压过，余牌可以一手走完。")
@@ -975,7 +978,7 @@ function timingText(d,v) {
     t(who+" is out. Passing around gives the lead to their partner.",who+" 已走完。若都过牌，对方搭档将接风。");
   const tip = play ? t("Bomb to contest the lead now.", "现在出炸弹争夺牌权。") :
     t("Pass to keep the bomb for a later trick.", "先过牌，留炸弹等下一轮机会。");
-  return title + tip + " " + context + "<br>" + cost + " " + after +
+  return title + style + tip + " " + context + "<br>" + cost + " " + after + "<br>" + stock +
     "<br><small>"+t("Only this bomb and passing were compared.", "这里只比较了这一副炸弹与过牌。")+"</small>";
 }
 function why(d,v) {

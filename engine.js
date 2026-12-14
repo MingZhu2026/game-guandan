@@ -749,12 +749,24 @@ const Learned = typeof module !== 'undefined'
   : makeLearned(G,makeInference(G),sampling,learnedTrees);
 G.learned=Learned;
 
-let timingModel;
+let timingModel, dynamic;
+function dynamicTiming() {
+  return dynamic ??= typeof module !== "undefined"
+    ? require("./research/4f2b/dynamic")(G, require("./research/4f2b/inventory.cjs"))
+    : makeDynamic(G,makeInventory(G));
+}
+G.inventory = (hand, level) => dynamicTiming().inventory(hand, level);
 G.timing = (v, events, level = 4) => {
   timingModel ??= typeof module !== "undefined"
     ? require("./research/4f/timing.cjs") : makeTiming(G);
   const d = timingModel.decide(v, G.policy(v, 2), () => Learned.visible(events, v.l));
   if (d.delta == null || level === 4) return d;
+  if (level >= 10 && level <= 13) {
+    const id = ["15/0","15/10","15/-10","last"][level-10];
+    const {use,threat,exit} = dynamicTiming().choose(v,d,id);
+    const choice = use === !!d.a.b ? d : { ...d, a:d.alt, alt:d.a, changed:!d.changed };
+    return {...choice, style:level, threat, exit};
+  }
   const threshold = [ -Infinity, 0.15, 0.27, 0.45, Infinity ][level - 5];
   if (threshold === undefined) throw Error("Unknown timing strategy");
   if ((d.delta > threshold) === !!d.a.b) return d;

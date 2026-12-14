@@ -17,7 +17,12 @@ const timing = read("research/4f/timing.cjs")
   .replace('const G = require("../../engine");', '').trim()
   .replace('require("./model.json")', "model")
   .replace("module.exports =", "return");
+const inventory = read("research/4f2b/inventory.cjs").split("module.exports")[0]
+  .replace(/const G\s*=\s*require\([^)]*\);?/, "");
 const runtime = [
+  `function makeInventory(G) {${inventory.trim()}
+return inventory; }`,
+  read("research/4f2b/dynamic.js"),
   `function makeTiming(G) {
     const model = ${read("research/4f/model.json")};
     ${timing.trim()}
