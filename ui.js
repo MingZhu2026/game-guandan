@@ -3,14 +3,14 @@ const $ = (s) => document.querySelector(s),
   modal = $("dialog");
 function read(key) {
   try {
-    return JSON.parse(localStorage.getItem("gd4f2b-" + key));
+    return JSON.parse(localStorage.getItem("gd-surplus-" + key));
   } catch {
     return null;
   }
 }
 function write(key, x) {
   try {
-    localStorage.setItem("gd4f2b-" + key, JSON.stringify(x));
+    localStorage.setItem("gd-surplus-" + key, JSON.stringify(x));
   } catch {
     toast(t("Local save unavailable", "无法保存到本机"));
   }
@@ -32,7 +32,7 @@ let zh = read("zh") ?? true,
   fast = false;
 const t = (en, cn) => (zh ? cn : en),
   rand = () => String(Math.floor(1e6 + Math.random() * 9e6));
-let draft = { seed: rand(), bots: [4, 4, 4, 4] };
+let draft = { seed: rand(), bots: [11, 11, 11, 11] };
 const player = (i) =>
   t(["You", "Rui", "Lin", "Mei"][i], ["你", "阿瑞", "小林", "阿梅"][i]);
 const team = (i) => (i ? t("Rivals", "对方") : t("Us", "我方"));
@@ -392,8 +392,8 @@ function settings() {
           btn("home", t("Back to lobby", "返回大厅"), "full")
         : "") +
       "<details><summary>" + t("Bomb timing styles", "炸弹时机策略") + "</summary><p>" +
-      t("Stage only lowers the threshold as the deal progresses. Spend surplus is more willing to bomb with three or more bombs and protects the last one. Protect surplus reverses that preference. Last resort saves bombs until a finish or an all-bomb exit. All four intervene against a leader with 1–3 cards. Only bomb-or-pass decisions change. The Advisor uses 4F.",
-        "按阶段策略随牌局推进降低出炸门槛。多炸多用策略会留最后一炸，有三炸及以上时更主动。多炸少用策略相反。最后关头策略留炸至能收尾或只剩炸弹。四种策略都会在对方领牌者仅剩一至三张时拦截。只影响炸与过的选择，出牌建议沿用 4F 基准。") +
+      t("Stage only lowers the threshold as the deal progresses. Spend surplus is more willing to bomb with three or more bombs and protects the last one. Protect surplus reverses that preference. Last resort saves bombs until a finish or an all-bomb exit. All four intervene against a leader with 1–3 cards. Only bomb-or-pass decisions change. The Advisor uses Spend surplus.",
+        "按阶段策略随牌局推进降低出炸门槛。多炸多用策略会留最后一炸，有三炸及以上时更主动。多炸少用策略相反。最后关头策略留炸至能收尾或只剩炸弹。四种策略都会在对方领牌者仅剩一至三张时拦截。只影响炸与过的选择，出牌建议使用多炸多用。") +
       "</p></details>" +
       btn("close", t("Done", "完成"), "gold full") +
       '<small class="game-version">' +
@@ -606,7 +606,7 @@ function home() {
           '</small></b><select data-bot="' +
           i +
           '">' +
-          [4, 10, 11, 12, 13, 0, 1, 2, 3, 5, 6, 7, 8, 9]
+          [11, 4, 10, 12, 13, 0, 1, 2, 3, 5, 6, 7, 8, 9]
             .map(
               (d) =>
                 '<option value="' +
@@ -947,7 +947,7 @@ function historyBox() {
 }
 const moveText = (a) => "<b>" + desc(a) + "</b>　" + names(a.cards);
 function advise(v, events) {
-  const d = G.timing(v, events);
+  const d = G.timing(v, events, 11);
   if (v.phase !== "play" || v.played.length < 60 || d.forecast) return d;
   // Show forecasts on request even when the planner kept its usual move.
   return {...d, forecast:G.learned.predict(v,G.learned.visible(events,v.l))};
