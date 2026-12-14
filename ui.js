@@ -662,20 +662,23 @@ function hand() {
     );
   }).join("");
 }
+// Settlement also assigns places to players still holding cards.
+function place(i) {
+  return g.hands[i].length ? 0 : g.finish.indexOf(i) + 1;
+}
+function medal(n) {
+  const label = t(["1st", "2nd", "3rd", "4th"][n-1], ["头游", "二游", "三游", "末游"][n-1]);
+  return `<span class="medal place-${n}" role="img" aria-label="${t("Finished · ", "已出完 · ")+label}"><span>${label}</span></span>`;
+}
 function seatBox(i) {
-  const finish = g.finish.indexOf(i);
+  const n = place(i);
   return (
-    '<div class="seat p' +
-    i +
-    (!settling && g.turn === i && g.phase !== "end" ? " active" : "") +
-    '">' +
-    avatar(i) +
-    "<div>" +
-    player(i) +
-    "<small>" +
-    (finish >= 0
-      ? "#" + (finish + 1)
-      : (i === 2 ? t("Partner ", "搭档 ") : "") + g.hands[i].length) +
+    '<div class="seat p' + i +
+    (n ? " finished" : !settling && g.turn === i && g.phase !== "end" ? " active" : "") +
+    '">' + (n ? medal(n) : avatar(i)) +
+    "<div>" + player(i) + "<small>" +
+    (i === 2 ? t("Partner ", "搭档 ") : "") + g.hands[i].length +
+    (n ? ' <span class="out-check" aria-hidden="true">✓</span>' : "") +
     "</small></div></div>"
   );
 }
@@ -769,11 +772,12 @@ function table() {
         "</small></div>"
       : "") +
     "</div>" +
-    '<div class="rack"><div class="line"><span>' +
+    '<div class="rack"><div class="line"><span class="my-count">' +
+    (place(0) ? medal(place(0)) : "") +
     player(0) +
     " · " +
     g.hands[0].length +
-    (g.finish.includes(0) ? " #" + (g.finish.indexOf(0) + 1) : "") +
+    (place(0) ? t(" · Finished", " · 已出完") : "") +
     "</span><b>" +
     status +
     "</b>" +
