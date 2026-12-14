@@ -241,7 +241,11 @@ const themes = {
   premium: ["✦", "Premium Dark", "暗夜星河"],
   lotus: ["✿", "Lotus", "荷塘"],
   moon: ["☾", "Moonrise", "月下"],
-  jade: ["山", "Jade Peaks", "青山"],
+  jade: [
+    '<svg aria-hidden="true" viewBox="0 0 28 22" width="1.3em" height="1em" style="vertical-align:-.12em" fill="currentColor"><circle cx="21" cy="5" r="3"/><path d="M1 20 11 2l10 18Zm6-8 4-2 4 2-4-7Z" fill-rule="evenodd"/><path d="m18 12 2-3 7 11h-4Z"/></svg>',
+    "Jade Peaks",
+    "青山",
+  ],
   lantern: ["◇", "Lanterns", "灯火"],
 };
 let theme = read("theme"),
