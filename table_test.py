@@ -50,6 +50,25 @@ with sync_playwright() as p:
   assert page.locator('.move').count()==4 and page.locator('.passed').count()==3
   page.evaluate('clearTimeout(timer);settling=false;draw()')
   assert page.locator('.move').count()==0
+  # Seed 10: West leads a three, South and East pass, North plays a four.
+  page.evaluate("""()=>{
+    g=G.create(10)
+    window.respond=rank=>{
+      G.act(g,G.choices(G.view(g)).find(a=>rank?a.t==='one'&&a.r===rank:a.t==='pass'))
+      draw()
+    }
+    respond(3);respond();respond()
+  }""")
+  assert page.locator('.m0 .passed').count()==1
+  page.evaluate('respond(4)')
+  assert page.locator('.m0').count()==0
+  assert page.locator('.m1 .passed').count()==1
+  page.evaluate('respond()')
+  assert page.evaluate("myTurn() && g.events[1].a.t==='pass'")
+  assert page.locator('.m0').count()==0
+  assert page.locator('[data-act=pass]').is_visible()
+  page.evaluate('respond()')
+  assert page.locator('.m0 .passed').count()==1
   page.evaluate('''()=>{
    g=G.create(2);g.turn=0
    for(let i=0;i<4;i++){

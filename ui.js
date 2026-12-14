@@ -442,6 +442,7 @@ function pond() {
 // Only the most recent decision per seat survives a second lap of the table.
 function plays() {
   const latest = [];
+  let lastPlay = -1;
   for (let i = g.events.length - 1; i >= 0; i--) {
     const e = g.events[i];
     if (
@@ -449,8 +450,12 @@ function plays() {
       (e.relay !== undefined && (!settling || i !== g.events.length - 1))
     )
       break;
+    if (lastPlay < 0 && e.a.t !== "pass") lastPlay = i;
     latest[e.seat] ??= e;
   }
+  // A human pass only applies to the cards it answered.
+  if (latest[0]?.a.t === "pass" && g.events.lastIndexOf(latest[0]) < lastPlay)
+    delete latest[0];
   const high = settling && g.phase !== "end" ? g.events.at(-1).top : g.top;
   return latest
     .map(({ seat, a }) => {
