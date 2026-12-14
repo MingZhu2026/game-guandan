@@ -10,7 +10,16 @@ const rules = ["BRIEF.md", "BRIEF.zh-CN.md"].map((f) =>
     .replace(/^#+ (.*)$/gm, "<h3>$1</h3>")
     .replaceAll("\n\n", "<br><br>"),
 );
+const inference = read("research/4e1/infer.cjs")
+  .replace('const G = require("../../engine");', "")
+  .replace("module.exports =", "return");
+const runtime = [
+  `function makeInference(G){
+${inference}
+}`,
+  ...["models.js", "sampling.js", "learned.js", "engine.js"].map(read),
+].join("\n");
 fs.writeFileSync(
   "index.html",
-  `<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>掼蛋 · Guandan</title><style>${read("style.css")}</style><body><main></main><dialog></dialog><div role="status" id="toast"></div><script>const gameVersion=${JSON.stringify(JSON.parse(read("manifest.json")).version)};\nconst rules=${JSON.stringify(rules)};\n${read("engine.js")}\n${read("ui.js")}</script></body></html>`,
+  `<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>掼蛋 · Guandan</title><style>${read("style.css")}</style><body><main></main><dialog></dialog><div role="status" id="toast"></div><script>const gameVersion=${JSON.stringify(JSON.parse(read("manifest.json")).version)};\nconst rules=${JSON.stringify(rules)};\n${runtime}\n${read("ui.js")}</script></body></html>`,
 );

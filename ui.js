@@ -3,14 +3,14 @@ const $ = (s) => document.querySelector(s),
   modal = $("dialog");
 function read(key) {
   try {
-    return JSON.parse(localStorage.getItem("gd1-" + key));
+    return JSON.parse(localStorage.getItem("gd4e4-" + key));
   } catch {
     return null;
   }
 }
 function write(key, x) {
   try {
-    localStorage.setItem("gd1-" + key, JSON.stringify(x));
+    localStorage.setItem("gd4e4-" + key, JSON.stringify(x));
   } catch {
     toast(t("Local save unavailable", "无法保存到本机"));
   }
@@ -32,7 +32,7 @@ let zh = read("zh") ?? true,
   fast = false;
 const t = (en, cn) => (zh ? cn : en),
   rand = () => String(Math.floor(1e6 + Math.random() * 9e6));
-let draft = { seed: rand(), bots: [2, 2, 2, 2] };
+let draft = { seed: rand(), bots: [3, 3, 3, 3] };
 const player = (i) =>
   t(["You", "Rui", "Lin", "Mei"][i], ["你", "阿瑞", "小林", "阿梅"][i]);
 const team = (i) => (i ? t("Rivals", "对方") : t("Us", "我方"));
@@ -155,6 +155,9 @@ const explain = (k) =>
       "Shed a group while favoring low ranks and preserving bombs.",
       "成组走牌，优先小牌，保留炸弹。",
     ),
+    intercept: t("The leader may go out in one play. I would use a bomb to interrupt.", "对手可能一手走完，建议用炸弹夺回牌权。"),
+    holdLead: t("The opponents may have no answer to two kings. I would try to keep the lead.", "对手可能压不过对 K，争取保住牌权。"),
+    saveBomb: t("The leader looks unlikely to finish in one play. I would save the bomb.", "对手一手走完的可能性较低，先保留炸弹。"),
     count: t(
       "I weighed the groups left in hand against the replies still possible among unseen cards.",
       "结合已出的牌，权衡剩余手牌的组合和其他玩家可能的应对。",
@@ -561,8 +564,8 @@ function head() {
 }
 const difficulty = (i) =>
   t(
-    ["Easy", "Medium", "Hard · Counting"][i],
-    ["简单", "中等", "困难 · 记牌"][i],
+    ["Easy", "Medium", "Hard · Counting", "Hard · Forecast"][i],
+    ["简单", "中等", "困难 · 记牌", "困难 · 预测"][i],
   );
 function home() {
   return (
@@ -599,7 +602,7 @@ function home() {
           '</small></b><select data-bot="' +
           i +
           '">' +
-          [0, 1, 2]
+          [0, 1, 2, 3]
             .map(
               (d) =>
                 '<option value="' +
@@ -939,12 +942,23 @@ function historyBox() {
   );
 }
 const moveText = (a) => "<b>" + desc(a) + "</b>　" + names(a.cards);
+function advise(v, events) {
+  const d = G.learned.decide(v, G.policy(v), events);
+  if (v.phase !== "play" || v.played.length < 60 || d.forecast) return d;
+  // Show forecasts on request even when the planner kept its usual move.
+  return {...d, forecast:G.learned.predict(v,G.learned.visible(events,v.l))};
+}
 function why(d) {
   return (
     "<p>" +
     moveText(d.a) +
     "</p><p>" +
     explain(d.reason) +
+    (d.forecast ? "</p><hr><b>"+t("Forecast · estimates", "预测 · 估算概率")+"</b>"+
+      d.forecast.risks.map(r=>"<p>"+player(r.seat)+" · "+
+        t("Bomb ", "有炸弹 ")+Math.round(100*r.bomb)+"% · "+
+        t("One-play finish on lead ", "领出时一手走完 ")+Math.round(100*r.finish)+"%</p>").join("")+
+      t("Neither opponent can beat KK ", "双方对手都压不过对 K ")+Math.round(100*d.forecast.clear)+"%<p>" : "") +
     (d.evidence
       ? "<br>" +
         t("Unseen cards", "未见牌") +
@@ -1095,7 +1109,7 @@ function review() {
           "</p><h3>" +
           t("Retrospective advice", "复盘建议") +
           "</h3>" +
-          why(G.policy(v))) +
+          why(advise(v,r.events.slice(0,r.events.indexOf(e))))) +
       "<details><summary>" +
       t("All hands at this point", "当时的全知视角") +
       "</summary>" +
@@ -1292,7 +1306,7 @@ document.onclick = (e) => {
     draw();
   }
   if (id === "hint") {
-    advice = G.policy(G.view(g));
+    advice = advise(G.view(g),g.events);
     openBox(
       t("Advisor", "出牌建议"),
       why(advice) +
