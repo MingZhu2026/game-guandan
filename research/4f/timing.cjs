@@ -63,6 +63,7 @@ function decide(v, base, events) {
   const use = delta === 0 ? !!base.a.b : delta > 0;
   return {
     a: use ? bomb : { t: "pass", cards: [] },
+    alt: use ? { t: "pass", cards: [] } : bomb,
     changed: use !== !!base.a.b,
     delta,
   };

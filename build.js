@@ -13,7 +13,15 @@ const rules = ["BRIEF.md", "BRIEF.zh-CN.md"].map((f) =>
 const inference = read("research/4e1/infer.cjs")
   .replace('const G = require("../../engine");', "")
   .replace("module.exports =", "return");
+const timing = read("research/4f/timing.cjs")
+  .replace('const G = require("../../engine");', '').trim()
+  .replace('require("./model.json")', "model")
+  .replace("module.exports =", "return");
 const runtime = [
+  `function makeTiming(G) {
+    const model = ${read("research/4f/model.json")};
+    ${timing.trim()}
+  }`,
   `function makeInference(G){
 ${inference}
 }`,

@@ -707,7 +707,9 @@ const G = (() => {
     return d === 2 && v.played ? counting(v, v.played) : planner(v, d);
   }
   function step(g) {
-    let d = g.bots[g.turn] === 3 ? Learned.policy(g) : policy(view(g), g.bots[g.turn]);
+    const level = g.bots[g.turn];
+    const d = level === 4 ? G.timing(view(g), g.events)
+      : level === 3 ? Learned.policy(g) : policy(view(g), level);
     act(g, d.a, d);
   }
   function simulate(seed, bots) {
@@ -746,3 +748,10 @@ const Learned = typeof module !== 'undefined'
   ? require('./learned')(G,require('./research/4e1/infer.cjs'),require('./sampling'),require('./models'))
   : makeLearned(G,makeInference(G),sampling,learnedTrees);
 G.learned=Learned;
+
+let timingModel;
+G.timing = (v, events) => {
+  timingModel ??= typeof module !== "undefined"
+    ? require("./research/4f/timing.cjs") : makeTiming(G);
+  return timingModel.decide(v, G.policy(v, 2), () => Learned.visible(events, v.l));
+};

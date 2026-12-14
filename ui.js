@@ -3,14 +3,14 @@ const $ = (s) => document.querySelector(s),
   modal = $("dialog");
 function read(key) {
   try {
-    return JSON.parse(localStorage.getItem("gd4e4-" + key));
+    return JSON.parse(localStorage.getItem("gd4f-" + key));
   } catch {
     return null;
   }
 }
 function write(key, x) {
   try {
-    localStorage.setItem("gd4e4-" + key, JSON.stringify(x));
+    localStorage.setItem("gd4f-" + key, JSON.stringify(x));
   } catch {
     toast(t("Local save unavailable", "无法保存到本机"));
   }
@@ -32,7 +32,7 @@ let zh = read("zh") ?? true,
   fast = false;
 const t = (en, cn) => (zh ? cn : en),
   rand = () => String(Math.floor(1e6 + Math.random() * 9e6));
-let draft = { seed: rand(), bots: [3, 3, 3, 3] };
+let draft = { seed: rand(), bots: [4, 4, 4, 4] };
 const player = (i) =>
   t(["You", "Rui", "Lin", "Mei"][i], ["你", "阿瑞", "小林", "阿梅"][i]);
 const team = (i) => (i ? t("Rivals", "对方") : t("Us", "我方"));
@@ -564,8 +564,8 @@ function head() {
 }
 const difficulty = (i) =>
   t(
-    ["Easy", "Medium", "Hard · Counting", "Hard · Forecast"][i],
-    ["简单", "中等", "困难 · 记牌", "困难 · 预测"][i],
+    ["Easy", "Medium", "Hard · Counting", "Hard · Forecast", "Hard · Timing"][i],
+    ["简单", "中等", "困难 · 记牌", "困难 · 预测", "困难 · 炸弹时机"][i],
   );
 function home() {
   return (
@@ -602,7 +602,7 @@ function home() {
           '</small></b><select data-bot="' +
           i +
           '">' +
-          [0, 1, 2, 3]
+          [0, 1, 2, 3, 4]
             .map(
               (d) =>
                 '<option value="' +
@@ -943,17 +943,29 @@ function historyBox() {
 }
 const moveText = (a) => "<b>" + desc(a) + "</b>　" + names(a.cards);
 function advise(v, events) {
-  const d = G.learned.decide(v, G.policy(v), events);
+  const d = G.timing(v, events);
   if (v.phase !== "play" || v.played.length < 60 || d.forecast) return d;
   // Show forecasts on request even when the planner kept its usual move.
   return {...d, forecast:G.learned.predict(v,G.learned.visible(events,v.l))};
+}
+function timingText(d) {
+  const gap = Math.abs(d.delta);
+  const score = gap < 0.01 ? "&lt;0.01" : gap.toFixed(2);
+  const action = d.a.b ? t("Bomb", "出炸弹") : t("Pass", "过牌");
+  const counting = d.changed ? (d.a.b ? t("Pass", "过牌") : t("Bomb", "出炸弹")) : action;
+  return "<b>" + t("4F · Bomb timing", "4F · 炸弹时机") + "</b><br>" +
+    (d.delta === 0 ? t("Even estimate. Follow Counting.", "估值相同，沿用记牌策略。") :
+      t(action + " has an estimated team advantage of " + score + " level steps over the alternative.",
+        "与另一种选择相比，" + action + "预计让本队多获益 " + score + " 级。")) +
+    "<br><small>" + t("Counting would choose ", "记牌策略会选择") + counting +
+    t(". Estimate based on simulated deals.", "。估值来自模拟牌局。") + "</small>";
 }
 function why(d) {
   return (
     "<p>" +
     moveText(d.a) +
     "</p><p>" +
-    explain(d.reason) +
+    (d.delta == null ? explain(d.reason) : timingText(d)) +
     (d.forecast ? "</p><hr><b>"+t("Forecast · estimates", "预测 · 估算概率")+"</b>"+
       d.forecast.risks.map(r=>"<p>"+player(r.seat)+" · "+
         t("Bomb ", "有炸弹 ")+Math.round(100*r.bomb)+"% · "+
@@ -993,7 +1005,7 @@ function why(d) {
         "</small><p>" +
         moveText(d.alt) +
         "</p>" +
-        explain(d.other)
+        (d.delta == null ? explain(d.other) : "")
       : "") +
     "<p><small>" +
     t(
