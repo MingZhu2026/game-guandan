@@ -1,3 +1,4 @@
+import json
 from playwright.sync_api import sync_playwright
 from pathlib import Path
 with sync_playwright() as p:
@@ -8,6 +9,9 @@ with sync_playwright() as p:
   page.goto('https://offline.test/')
   if w>500:page.click('[data-act=lang]')
   page.click('[data-act=menu]')
+  label = 'Game version' if w>500 else '游戏版本'
+  version = json.loads(Path('manifest.json').read_text())['version']
+  assert page.locator('.game-version').inner_text()==f'{label} · v{version}'
   for skin in ['moon','jade','lantern','premium']:
    page.click(f'[data-theme={skin}]')
    assert page.locator('body').get_attribute('data-skin')==skin
@@ -37,6 +41,9 @@ with sync_playwright() as p:
   page.evaluate("sel=[g.hands[0][0]];draw()")
   state=page.evaluate("JSON.stringify([g,sel])")
   page.click('[data-act=menu]')
+  label = 'Game version' if w>500 else '游戏版本'
+  version = json.loads(Path('manifest.json').read_text())['version']
+  assert page.locator('.game-version').inner_text()==f'{label} · v{version}'
   page.click('[data-theme=lotus]')
   page.click('dialog .gold')
   assert page.evaluate("JSON.stringify([g,sel])")==state

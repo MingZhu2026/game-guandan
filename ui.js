@@ -385,6 +385,9 @@ function settings() {
           btn("home", t("Back to lobby", "返回大厅"), "full")
         : "") +
       btn("close", t("Done", "完成"), "gold full") +
+      '<small class="game-version">' +
+      t("Game version", "游戏版本") + " · v" + gameVersion +
+      "</small>" +
       "</div>",
   );
 }

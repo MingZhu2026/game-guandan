@@ -1158,3 +1158,8 @@ body[data-skin="premium"] .playing .felt:before {
   .seat .medal{width:34px}
   .seat .medal > span{font-size:11px}
 }
+.game-version {
+  margin-top: 15px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
