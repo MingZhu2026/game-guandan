@@ -31,7 +31,7 @@ with sync_playwright() as p:
         page.wait_for_function('myTurn()')
         click('hint')
         box=page.locator('dialog')
-        assert '4F' in box.inner_text() and '0.38' in box.inner_text(),box.inner_text()
+        assert '4F' in box.inner_text() and ('splits a group of 5' if width>500 else '还剩 1 张') in box.inner_text(),box.inner_text()
         assert box.evaluate('x=>x.scrollWidth<=x.clientWidth+1')
         click('select')
         assert page.evaluate('sel.length')==4

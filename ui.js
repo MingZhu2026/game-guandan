@@ -3,14 +3,14 @@ const $ = (s) => document.querySelector(s),
   modal = $("dialog");
 function read(key) {
   try {
-    return JSON.parse(localStorage.getItem("gd4f-" + key));
+    return JSON.parse(localStorage.getItem("gd4f2-" + key));
   } catch {
     return null;
   }
 }
 function write(key, x) {
   try {
-    localStorage.setItem("gd4f-" + key, JSON.stringify(x));
+    localStorage.setItem("gd4f2-" + key, JSON.stringify(x));
   } catch {
     toast(t("Local save unavailable", "无法保存到本机"));
   }
@@ -391,6 +391,10 @@ function settings() {
             .join("<br>") +
           btn("home", t("Back to lobby", "返回大厅"), "full")
         : "") +
+      "<details><summary>" + t("Bomb timing styles", "炸弹时机策略") + "</summary><p>" +
+      t("When choosing between a bomb and a pass, higher thresholds save more bombs. Always bomb and Always pass apply only to this choice. Leads, ordinary replies and partner play stay the same. The Advisor uses the 4F baseline.",
+        "只在炸与过之间选择时生效。门槛越高，越倾向于留炸弹。逢机必炸和逢机必过也只影响这种选择。领出、普通跟牌和配合搭档的规则不变。出牌建议使用 4F 基准。") +
+      "</p></details>" +
       btn("close", t("Done", "完成"), "gold full") +
       '<small class="game-version">' +
       t("Game version", "游戏版本") + " · v" + gameVersion +
@@ -564,8 +568,8 @@ function head() {
 }
 const difficulty = (i) =>
   t(
-    ["Easy", "Medium", "Hard · Counting", "Hard · Forecast", "Hard · Timing"][i],
-    ["简单", "中等", "困难 · 记牌", "困难 · 预测", "困难 · 炸弹时机"][i],
+    ["Easy", "Medium", "Hard · Counting", "Hard · Forecast", "4F · Baseline", "Always bomb", "Selective +0.15", "Balanced +0.27", "Patient +0.45", "Always pass"][i],
+    ["简单", "中等", "困难 · 记牌", "困难 · 预测", "4F · 基准", "逢机必炸", "择机 +0.15", "均衡 +0.27", "谨慎 +0.45", "逢机必过"][i],
   );
 function home() {
   return (
@@ -602,7 +606,7 @@ function home() {
           '</small></b><select data-bot="' +
           i +
           '">' +
-          [0, 1, 2, 3, 4]
+          [0, 1, 2, 3, 5, 4, 6, 7, 8, 9]
             .map(
               (d) =>
                 '<option value="' +
@@ -948,24 +952,39 @@ function advise(v, events) {
   // Show forecasts on request even when the planner kept its usual move.
   return {...d, forecast:G.learned.predict(v,G.learned.visible(events,v.l))};
 }
-function timingText(d) {
-  const gap = Math.abs(d.delta);
-  const score = gap < 0.01 ? "&lt;0.01" : gap.toFixed(2);
-  const action = d.a.b ? t("Bomb", "出炸弹") : t("Pass", "过牌");
-  const counting = d.changed ? (d.a.b ? t("Pass", "过牌") : t("Bomb", "出炸弹")) : action;
-  return "<b>" + t("4F · Bomb timing", "4F · 炸弹时机") + "</b><br>" +
-    (d.delta === 0 ? t("Even estimate. Follow Counting.", "估值相同，沿用记牌策略。") :
-      t(action + " has an estimated team advantage of " + score + " level steps over the alternative.",
-        "与另一种选择相比，" + action + "预计让本队多获益 " + score + " 级。")) +
-    "<br><small>" + t("Counting would choose ", "记牌策略会选择") + counting +
-    t(". Estimate based on simulated deals.", "。估值来自模拟牌局。") + "</small>";
+function timingText(d,v) {
+  const play = !!d.a.b;
+  const bomb = play ? d.a : d.alt;
+  const title = "<b>" + t("4F · Bomb or pass?", "4F · 炸还是过？") + "</b><br>";
+  if (!v) return title;
+  const left = v.hand.filter(c=>!bomb.cards.includes(c));
+  const reserve = G.moves(left,v.l).some(a=>a.b);
+  const extra = bomb.t==="bomb" ? left.filter(c=>G.rank(c)===bomb.r).length : 0;
+  const after = G.moves(left,v.l,null,true).length
+    ? t("If the bomb holds, you can lead the rest in one play.", "若无人压过，余牌可以一手走完。")
+    : reserve ? t("Another bomb would remain available.", "出完仍有炸弹可用。")
+    : t("This would spend your last bomb.", "这会用掉最后一副炸弹。");
+  const cost = extra
+    ? t("This splits a group of "+(extra+bomb.cards.filter(c=>G.rank(c)===bomb.r).length)+" cards of rank "+rank(bomb.r)+", leaving "+extra+" behind.",
+        "这会拆开手里的 "+rank(bomb.r)+"，还剩 "+extra+" 张。")
+    : bomb.cards.some(c=>G.wild(c,v.l)) ? t("This uses a wild heart.", "这手要用逢人配。") : "";
+  const who=player(v.top.seat);
+  const context = v.counts[v.top.seat] ?
+    t(who+" has "+v.counts[v.top.seat]+" cards left and leads again if everyone passes.",
+      who+" 还剩 "+v.counts[v.top.seat]+" 张。若都过牌，将继续领出。") :
+    t(who+" is out. Passing around gives the lead to their partner.",who+" 已走完。若都过牌，对方搭档将接风。");
+  const tip = play ? t("Bomb to contest the lead now.", "现在出炸弹争夺牌权。") :
+    t("Pass to keep the bomb for a later trick.", "先过牌，留炸弹等下一轮机会。");
+  return title + tip + " " + context + "<br>" + cost + " " + after +
+    "<br><small>"+t("Only this bomb and passing were compared.", "这里只比较了这一副炸弹与过牌。")+"</small>";
 }
-function why(d) {
+function why(d,v) {
+
   return (
     "<p>" +
     moveText(d.a) +
     "</p><p>" +
-    (d.delta == null ? explain(d.reason) : timingText(d)) +
+    (d.delta == null ? explain(d.reason) : timingText(d,v)) +
     (d.forecast ? "</p><hr><b>"+t("Forecast · estimates", "预测 · 估算概率")+"</b>"+
       d.forecast.risks.map(r=>"<p>"+player(r.seat)+" · "+
         t("Bomb ", "有炸弹 ")+Math.round(100*r.bomb)+"% · "+
@@ -1113,7 +1132,7 @@ function review() {
           "</small>"
         : "") +
       (e.why
-        ? why(e.why)
+        ? why(e.why,v)
         : "<p>" +
           t("You chose", "实际选择") +
           " · " +
@@ -1121,7 +1140,7 @@ function review() {
           "</p><h3>" +
           t("Retrospective advice", "复盘建议") +
           "</h3>" +
-          why(advise(v,r.events.slice(0,r.events.indexOf(e))))) +
+          why(advise(v,r.events.slice(0,r.events.indexOf(e))),v)) +
       "<details><summary>" +
       t("All hands at this point", "当时的全知视角") +
       "</summary>" +
@@ -1321,7 +1340,7 @@ document.onclick = (e) => {
     advice = advise(G.view(g),g.events);
     openBox(
       t("Advisor", "出牌建议"),
-      why(advice) +
+      why(advice,G.view(g)) +
         btn(
           "select",
           advice.a.cards.length

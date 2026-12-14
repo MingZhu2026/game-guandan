@@ -708,7 +708,7 @@ const G = (() => {
   }
   function step(g) {
     const level = g.bots[g.turn];
-    const d = level === 4 ? G.timing(view(g), g.events)
+    const d = level >= 4 ? G.timing(view(g), g.events, level)
       : level === 3 ? Learned.policy(g) : policy(view(g), level);
     act(g, d.a, d);
   }
@@ -750,8 +750,13 @@ const Learned = typeof module !== 'undefined'
 G.learned=Learned;
 
 let timingModel;
-G.timing = (v, events) => {
+G.timing = (v, events, level = 4) => {
   timingModel ??= typeof module !== "undefined"
     ? require("./research/4f/timing.cjs") : makeTiming(G);
-  return timingModel.decide(v, G.policy(v, 2), () => Learned.visible(events, v.l));
+  const d = timingModel.decide(v, G.policy(v, 2), () => Learned.visible(events, v.l));
+  if (d.delta == null || level === 4) return d;
+  const threshold = [ -Infinity, 0.15, 0.27, 0.45, Infinity ][level - 5];
+  if (threshold === undefined) throw Error("Unknown timing strategy");
+  if ((d.delta > threshold) === !!d.a.b) return d;
+  return { ...d, a: d.alt, alt: d.a, changed: !d.changed };
 };
