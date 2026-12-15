@@ -32,7 +32,7 @@ let zh = read("zh") ?? true,
   fast = false;
 const t = (en, cn) => (zh ? cn : en),
   rand = () => String(Math.floor(1e6 + Math.random() * 9e6));
-let draft = { seed: rand(), bots: [11, 11, 11, 11] };
+let draft = { seed: rand(), bots: [16, 16, 16, 16] };
 const player = (i) =>
   t(["You", "Rui", "Lin", "Mei"][i], ["你", "阿瑞", "小林", "阿梅"][i]);
 const team = (i) => (i ? t("Rivals", "对方") : t("Us", "我方"));
@@ -166,6 +166,8 @@ const explain = (k) =>
       "No unseen cards can beat this play, even with a bomb. I can finish on my next lead.",
       "根据已出的牌，没有人能压过这一手，炸弹也不行。下次领出时就能走完。",
     ),
+    lowRun: t("Lead the straight to clear several low singles together while keeping the same number of bombs.", "先出顺子，一次带走多张小单牌，同时保留炸弹数量。"),
+    lowSingle: t("Lead a low single while you have control. It has no natural straight and may be hard to play later.", "趁有牌权先走小单。这张牌无法自然成顺，留到后面可能难以脱手。"),
     plan: t(
       "I compared how the remaining cards fit together. This play balances the strength spent now against the groups and bombs I can keep.",
       "我比较了不同出法后剩下的牌能怎么组合。这手牌兼顾了当前的出牌代价和之后能保留的牌型与炸弹。",
@@ -392,8 +394,8 @@ function settings() {
           btn("home", t("Back to lobby", "返回大厅"), "full")
         : "") +
       "<details><summary>" + t("Bomb timing styles", "炸弹时机策略") + "</summary><p>" +
-      t("Stage only lowers the threshold as the deal progresses. Spend surplus is more willing to bomb with three or more bombs and protects the last one. Protect surplus reverses that preference. Last resort saves bombs until a finish or an all-bomb exit. All four intervene against a leader with 1–3 cards. Only bomb-or-pass decisions change. The Advisor uses Spend surplus.",
-        "按阶段策略随牌局推进降低出炸门槛。多炸多用策略会留最后一炸，有三炸及以上时更主动。多炸少用策略相反。最后关头策略留炸至能收尾或只剩炸弹。四种策略都会在对方领牌者仅剩一至三张时拦截。只影响炸与过的选择，出牌建议使用多炸多用。") +
+      t("Stage only lowers the threshold as the deal progresses. Spend surplus is more willing to bomb with three or more bombs and protects the last one. Protect surplus reverses that preference. Last resort saves bombs until a finish or an all-bomb exit. All four intervene against a leader with 1–3 cards. Only bomb-or-pass decisions change. Combined and the Advisor also lead low singles and straights when appropriate.",
+        "按阶段策略随牌局推进降低出炸门槛。多炸多用策略会留最后一炸，有三炸及以上时更主动。多炸少用策略相反。最后关头策略留炸至能收尾或只剩炸弹。四种策略都会在对方领牌者仅剩一至三张时拦截。只影响炸与过的选择，小牌综合与出牌建议沿用多炸多用，并择机先走小单或顺子。") +
       "</p></details>" +
       btn("close", t("Done", "完成"), "gold full") +
       '<small class="game-version">' +
@@ -568,8 +570,8 @@ function head() {
 }
 const difficulty = (i) =>
   t(
-    ["Easy", "Medium", "Hard · Counting", "Hard · Forecast", "4F · Baseline", "Always bomb", "Selective +0.15", "Balanced +0.27", "Patient +0.45", "Always pass", "Stage only", "Spend surplus", "Protect surplus", "Last resort"][i],
-    ["简单", "中等", "困难 · 记牌", "困难 · 预测", "4F · 基准", "逢机必炸", "择机 +0.15", "均衡 +0.27", "谨慎 +0.45", "逢机必过", "按阶段", "多炸多用", "多炸少用", "最后关头"][i],
+    ["Easy", "Medium", "Hard · Counting", "Hard · Forecast", "4F · Baseline", "Always bomb", "Selective +0.15", "Balanced +0.27", "Patient +0.45", "Always pass", "Stage only", "Spend surplus", "Protect surplus", "Last resort", "Low straights", "Low singles", "Combined"][i],
+    ["简单", "中等", "困难 · 记牌", "困难 · 预测", "4F · 基准", "逢机必炸", "择机 +0.15", "均衡 +0.27", "谨慎 +0.45", "逢机必过", "按阶段", "多炸多用", "多炸少用", "最后关头", "小牌顺子", "先走小单", "小牌综合"][i],
   );
 function home() {
   return (
@@ -606,7 +608,7 @@ function home() {
           '</small></b><select data-bot="' +
           i +
           '">' +
-          [11, 4, 10, 12, 13, 0, 1, 2, 3, 5, 6, 7, 8, 9]
+          [16, 14, 15, 11, 4, 10, 12, 13, 0, 1, 2, 3, 5, 6, 7, 8, 9]
             .map(
               (d) =>
                 '<option value="' +
@@ -947,7 +949,7 @@ function historyBox() {
 }
 const moveText = (a) => "<b>" + desc(a) + "</b>　" + names(a.cards);
 function advise(v, events) {
-  const d = G.timing(v, events, 11);
+  const d = G.timing(v, events, 16);
   if (v.phase !== "play" || v.played.length < 60 || d.forecast) return d;
   // Show forecasts on request even when the planner kept its usual move.
   return {...d, forecast:G.learned.predict(v,G.learned.visible(events,v.l))};

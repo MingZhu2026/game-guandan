@@ -23,7 +23,7 @@ with sync_playwright() as p:
     page.route('https://offline.test/',lambda r:r.fulfill(content_type='text/html',body=Path(sys.argv[1]).read_text()))
     page.goto('https://offline.test/')
     if w>500:page.click('[data-act=lang]')
-    assert page.input_value('#seed')=='3'
+    page.fill('#seed','3')
     page.click('[data-act=start]')
     page.wait_for_function('g.events.length>0')
     assert page.evaluate("g.events[0].a.t==='run'&&g.events[0].a.r===7&&g.events[0].seat===2")

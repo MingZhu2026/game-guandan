@@ -749,7 +749,7 @@ const Learned = typeof module !== 'undefined'
   : makeLearned(G,makeInference(G),sampling,learnedTrees);
 G.learned=Learned;
 
-let timingModel, dynamic;
+let timingModel, dynamic, lowPolicy;
 function dynamicTiming() {
   return dynamic ??= typeof module !== "undefined"
     ? require("./research/4f2b/dynamic")(G, require("./research/4f2b/inventory.cjs"))
@@ -757,6 +757,10 @@ function dynamicTiming() {
 }
 G.inventory = (hand, level) => dynamicTiming().inventory(hand, level);
 G.timing = (v, events, level = 4) => {
+  if (level >= 14 && level <= 16) {
+    lowPolicy ??= (typeof module !== "undefined" ? require("./research/low/strategy") : makeLow)(G);
+    return lowPolicy.choose(v, G.timing(v, events, 11), level - 13);
+  }
   timingModel ??= typeof module !== "undefined"
     ? require("./research/4f/timing.cjs") : makeTiming(G);
   const d = timingModel.decide(v, G.policy(v, 2), () => Learned.visible(events, v.l));

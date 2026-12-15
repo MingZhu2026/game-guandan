@@ -1,13 +1,13 @@
 {
   "name": "Guandan",
-  "version": "0.8.0",
-  "strategyCommit": "c1779c1658a1cb8dd91ef124977450d2dd1c51a6",
-  "researchRecord": "2e4d89c3d2dbe06d84eafd64300354b2a75986ac",
+  "version": "0.9.0",
+  "strategyCommit": "7b09a03bd947a378aa49ea53cf8a73c08e1ad24e",
+  "researchRecord": "aa92364698289e2e37238f86b78ebf8ae4751ec6",
   "run": "RUN-0006",
   "factoryCommit": "6e6a8dd5ed4a14572aab4f40d5a1edc5e66eda25",
   "input": "BRIEF.md",
   "sha256": "c2f87f58b357dbd1ae5a6f9352e8daa149ad74802659c172c933ddbc78eb18ec",
   "entry": "index.html",
-  "defaultStrategy": "Spend Surplus",
-  "defaultBot": 11
+  "defaultStrategy": "Low Cards Combined",
+  "defaultBot": 16
 }
