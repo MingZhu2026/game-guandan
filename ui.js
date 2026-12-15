@@ -162,6 +162,10 @@ const explain = (k) =>
       "I weighed the groups left in hand against the replies still possible among unseen cards.",
       "结合已出的牌，权衡剩余手牌的组合和其他玩家可能的应对。",
     ),
+    coverExit: t(
+      "The next opponent could go out if you pass. Take the lead from your partner with this unbeatable play, then play your remaining cards together.",
+      "过牌可能让下家直接走完。虽然搭档在领牌，但这手牌无人能压，拿到牌权后余牌可一次走完。",
+    ),
     secureExit: t(
       "No unseen cards can beat this play, even with a bomb. I can finish on my next lead.",
       "根据已出的牌，没有人能压过这一手，炸弹也不行。下次领出时就能走完。",

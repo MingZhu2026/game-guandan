@@ -702,6 +702,27 @@ const G = (() => {
     );
   }
 
+  // An opponent acts immediately after us. Consider taking partner's
+  // trick only for a provable two-play exit against a possible finish.
+  function cover(v, base) {
+    const next = v.counts[(v.turn + 1) % 4];
+    if (base.reason !== "yield" || !v.played || v.hand.length > 12 ||
+        next < 1 || next > 3 || next !== v.top.cards.length) return base;
+    const memory = count(v, v.played);
+    if (!G.moves(memory.pool, v.l).some(a =>
+      a.cards.length === next && G.beats(a, v.top))) return base;
+    const info = threats(v, memory);
+    for (const a of G.choices(v)) {
+      if (!a.cards.length) continue;
+      const t = info(a);
+      if (t.higher || t.bombPossible) continue;
+      const left = v.hand.filter(c => !a.cards.includes(c));
+      if (G.moves(left, v.l, null, true).length)
+        return {a, reason: "coverExit", alt: base.a, other: base.reason, evidence: t};
+    }
+    return base;
+  }
+
   function policy(v, d = 2) {
     // Legacy test fixtures without public history can still use the planner.
     return d === 2 && v.played ? counting(v, v.played) : planner(v, d);
@@ -730,6 +751,7 @@ const G = (() => {
     moves,
     choices,
     policy,
+    cover,
     seen,
     step,
     act,
@@ -759,7 +781,8 @@ G.inventory = (hand, level) => dynamicTiming().inventory(hand, level);
 G.timing = (v, events, level = 4) => {
   if (level >= 14 && level <= 16) {
     lowPolicy ??= (typeof module !== "undefined" ? require("./research/low/strategy") : makeLow)(G);
-    return lowPolicy.choose(v, G.timing(v, events, 11), level - 13);
+    const base = G.timing(v, events, 11);
+    return lowPolicy.choose(v, level === 16 ? G.cover(v, base) : base, level - 13);
   }
   timingModel ??= typeof module !== "undefined"
     ? require("./research/4f/timing.cjs") : makeTiming(G);

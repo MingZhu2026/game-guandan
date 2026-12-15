@@ -289,3 +289,24 @@ for (const difficulty of [0, 1, 2])
       assert.deepEqual(G.policy(v), e.why);
     });
 }
+
+// Seed 3, deal 3. Only the pooled unseen cards are available to the Advisor.
+{
+  const decide = (hand, pool, n = 1, lead = [67]) => {
+    const played = Array.from({length:108}, (_,i)=>i)
+      .filter(c=>!hand.includes(c) && !pool.includes(c));
+    const top = {...G.moves(lead,3,null,true)[0],seat:2};
+    const v = {turn:0,phase:"play",l:3,active:1,levels:[5,3],finish:[3],
+      counts:[hand.length,n,pool.length-n,0],hand,played,top};
+    return G.timing(v,[],16);
+  };
+  const pool = [1,100,61,59];
+  const d = decide([53,51,12],pool);
+  assert.equal(d.reason,"coverExit");
+  assert.deepEqual(d.a.cards,[53]);
+  assert.equal(decide([53,51,12],pool,2).reason,"yield");
+  assert.equal(decide([53,51,11],pool).reason,"yield");
+  assert.equal(decide([52,51,12],[53,100,61,59]).reason,"yield");
+  assert.equal(decide([53,51,12],[6,100,61,59],1,[25]).reason,"yield");
+  assert.equal(decide([53,107,12],[1,14,61,59],2,[67,0]).reason,"coverExit");
+}
