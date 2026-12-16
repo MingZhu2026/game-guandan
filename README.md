@@ -2,6 +2,20 @@
 
 [Play Guandan online · 在线玩掼蛋 · v0.9.3](https://mingzhu2026.github.io/game-guandan/?v=0.9.3)
 
+## Difficulty preview · 难度试玩
+
+Open index.html offline to try the preview. The online link above opens the last published release.
+
+| Level | Strategy | Bot ID |
+|---|---|---|
+| Easy · 简单 | Counting | 2 |
+| Medium · 中等 | Original 4F bomb timing | 4 |
+| Hard · 困难 | v0.9.3 Combined | 16 |
+
+Choose each seat independently. All computer seats start on Hard and the Advisor uses Hard. Saved matches retain their original strategies.
+
+搭档和两位对手的难度可以分别设置，默认均为困难。出牌建议使用困难策略。旧存档保留原来的策略。
+
 ## v0.9.3 · Low Cards Combined · 小牌综合
 
 With two singles left, Combined and the Advisor now favor leading the lower card so the higher one can win a later reply. They keep the previous strategy when the higher card is unbeatable or an opponent has only one card left.
@@ -16,7 +30,7 @@ When the next opponent could go out, Combined and the Advisor now check for an u
 
 下家可能走完时，即使搭档暂时领先，「小牌综合」和出牌建议也会检查能否用无人能压的一手拿到牌权，再一次走完余牌。
 
-New games default to Combined for your partner, both opponents and the Advisor. Existing saves keep their seat settings. Combined keeps Spend Surplus bomb timing and looks for natural straights that clear several low singles. It can also lead an isolated low single early. Spend Surplus remains selectable.
+New games default to Combined for your partner, both opponents and the Advisor. Existing saves keep their seat settings. Combined keeps Spend Surplus bomb timing and looks for natural straights that clear several low singles. It can also lead an isolated low single early. Spend Surplus remains available in the v0.9.3 release.
 
 Combined v0.9.0 won 324 of 600 seat-swapped matches against Spend Surplus. To reproduce that baseline, check out v0.9.0 and use bot 16 for both reference seats with G.step or call G.timing(view, events, 16). The historical G.create default remains unchanged.
 

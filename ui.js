@@ -400,9 +400,9 @@ function settings() {
             .join("<br>") +
           btn("home", t("Back to lobby", "返回大厅"), "full")
         : "") +
-      "<details><summary>" + t("Bomb timing styles", "炸弹时机策略") + "</summary><p>" +
-      t("Stage only lowers the threshold as the deal progresses. Spend surplus is more willing to bomb with three or more bombs and protects the last one. Protect surplus reverses that preference. Last resort saves bombs until a finish or an all-bomb exit. All four intervene against a leader with 1–3 cards. Only bomb-or-pass decisions change. Combined and the Advisor also lead low singles and straights when appropriate.",
-        "按阶段策略随牌局推进降低出炸门槛。多炸多用策略会留最后一炸，有三炸及以上时更主动。多炸少用策略相反。最后关头策略留炸至能收尾或只剩炸弹。四种策略都会在对方领牌者仅剩一至三张时拦截。只影响炸与过的选择，小牌综合与出牌建议沿用多炸多用，并择机先走小单或顺子。") +
+      "<details><summary>" + t("Difficulty levels", "难度说明") + "</summary><p>" +
+      t("Easy counts played cards and plans combinations. Medium also uses bomb timing learned from simulated games. Hard weighs how many bombs remain, looks for ways to clear low singles, and checks for endgame threats. The Advisor always uses Hard.",
+        "简单会记牌和规划组合。中等还会根据模拟对局学到的经验选择出炸时机。困难会进一步考虑剩余炸弹数量、如何处理小单牌和残局防守。出牌建议始终使用困难策略。") +
       "</p></details>" +
       btn("close", t("Done", "完成"), "gold full") +
       '<small class="game-version">' +
@@ -577,8 +577,8 @@ function head() {
 }
 const difficulty = (i) =>
   t(
-    ["Easy", "Medium", "Hard · Counting", "Hard · Forecast", "4F · Baseline", "Always bomb", "Selective +0.15", "Balanced +0.27", "Patient +0.45", "Always pass", "Stage only", "Spend surplus", "Protect surplus", "Last resort", "Low straights", "Low singles", "Combined"][i],
-    ["简单", "中等", "困难 · 记牌", "困难 · 预测", "4F · 基准", "逢机必炸", "择机 +0.15", "均衡 +0.27", "谨慎 +0.45", "逢机必过", "按阶段", "多炸多用", "多炸少用", "最后关头", "小牌顺子", "先走小单", "小牌综合"][i],
+    ["Legacy easy", "Legacy medium", "Easy", "Forecast", "Medium", "Always bomb", "Selective +0.15", "Balanced +0.27", "Patient +0.45", "Always pass", "Stage only", "Spend surplus", "Protect surplus", "Last resort", "Low straights", "Low singles", "Hard"][i],
+    ["旧版简单", "旧版中等", "简单", "预测", "中等", "逢机必炸", "择机 +0.15", "均衡 +0.27", "谨慎 +0.45", "逢机必过", "按阶段", "多炸多用", "多炸少用", "最后关头", "小牌顺子", "先走小单", "困难"][i],
   );
 function home() {
   return (
@@ -615,7 +615,7 @@ function home() {
           '</small></b><select data-bot="' +
           i +
           '">' +
-          [16, 14, 15, 11, 4, 10, 12, 13, 0, 1, 2, 3, 5, 6, 7, 8, 9]
+          [2, 4, 16]
             .map(
               (d) =>
                 '<option value="' +
@@ -964,7 +964,7 @@ function advise(v, events) {
 function timingText(d,v) {
   const play = !!d.a.b;
   const bomb = play ? d.a : d.alt;
-  const title = "<b>" + t("4F · Bomb or pass?", "4F · 炸还是过？") + "</b><br>";
+  const title = "<b>" + t("Bomb or pass?", "炸还是过？") + "</b><br>";
   if (!v) return title;
   const left = v.hand.filter(c=>!bomb.cards.includes(c));
   const before=G.inventory(v.hand,v.l), remaining=G.inventory(left,v.l);

@@ -1,6 +1,6 @@
 {
   "name": "Guandan",
-  "version": "0.9.3",
+  "version": "0.9.3-difficulty-preview",
   "strategyCommit": "310295e1d936332bee119f54d8d0bbe58479dc6a",
   "researchRecord": "5121cdbd4ab4ff6158796af4b29a8e796ae354f4",
   "run": "RUN-0006",
@@ -9,5 +9,10 @@
   "sha256": "c2f87f58b357dbd1ae5a6f9352e8daa149ad74802659c172c933ddbc78eb18ec",
   "entry": "index.html",
   "defaultStrategy": "Low Cards Combined",
-  "defaultBot": 16
+  "defaultBot": 16,
+  "difficulty": {
+    "easy": 2,
+    "medium": 4,
+    "hard": 16
+  }
 }

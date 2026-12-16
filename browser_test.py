@@ -14,6 +14,9 @@ with sync_playwright() as p:
   if width>500:click('lang')
   page.screenshot(path=f'/tmp/gdh{width}.png',full_page=True)
   assert page.locator('select[data-bot]').evaluate_all('els => els.map(e=>e.value)')==['16']*3
+  labels = ['Easy','Medium','Hard'] if width>500 else ['简单','中等','困难']
+  for seat in ['1','2','3']:
+   assert page.locator(f'select[data-bot="{seat}"] option').all_text_contents()==labels
   page.fill('#seed','1000089')
   click('start')
   assert page.evaluate('g.bots')==[16,16,16,16]
@@ -26,7 +29,8 @@ with sync_playwright() as p:
   page.evaluate('localStorage.clear()')
   page.reload()
   if width>500:click('lang')
-  page.select_option('select[data-bot="1"]','1')
+  page.select_option('select[data-bot="1"]','2')
+  page.select_option('select[data-bot="2"]','4')
   page.fill('#seed','7324140')
   click('start')
   if page.locator('[data-act=replace]').count():click('replace')
@@ -39,7 +43,7 @@ with sync_playwright() as p:
   click('select')
   page.reload()
   click('resume')
-  assert page.evaluate('g.bots')==[16,1,16,16]
+  assert page.evaluate('g.bots')==[16,2,4,16]
   assert page.evaluate("g.seed==='7324140'")
   for j in range(120):
    page.wait_for_function("myTurn()||(!settling&&g.phase==='end')")
