@@ -310,3 +310,27 @@ for (const difficulty of [0, 1, 2])
   assert.equal(decide([53,51,12],[6,100,61,59],1,[25]).reason,"yield");
   assert.equal(decide([53,107,12],[1,14,61,59],2,[67,0]).reason,"coverExit");
 }
+
+// Seed 3285100, deal 2. Reconstruct only public plays and Lin's own hand.
+{
+  const hand = [83,3,104,37,11,65,35,89,88,62,87,61,99,32,86,19,6,30,84,17,71,4,14,68];
+  const counts = [27,27,27,27], events = [];
+  let top = null;
+  for (const c of [2,18,null,null,36,16,null,null,52,107,null,null]) {
+    const seat = (2+events.length)%4;
+    const a = c===null ? {t:"pass",cards:[]} : G.moves([c],5)[0];
+    events.push({seat,phase:"play",a,top,counts:counts.slice()});
+    if (c!==null) {
+      counts[seat]--;
+      top = {...a,seat};
+    }
+  }
+  const v = {turn:2,phase:"play",l:5,active:0,levels:[5,2],finish:[],
+    hand,played:G.seen(events),counts,top};
+  const d = G.timing(v,events,16);
+  assert.equal(d.reason,"intactBomb");
+  assert.equal(d.a.b,5);
+  assert.deepEqual(d.a.cards,hand.filter(c=>G.rank(c)===6));
+  assert.equal(G.timing(v,events,11).a.b,4);
+  assert.equal(d.alt.b,4);
+}

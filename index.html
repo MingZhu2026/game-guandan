@@ -2573,11 +2573,27 @@ function dynamicTiming() {
     : makeDynamic(G,makeInventory(G));
 }
 G.inventory = (hand, level) => dynamicTiming().inventory(hand, level);
+// Combined decides when to bomb first. Avoid stranding a natural singleton.
+function intactBomb(v, d) {
+  const a = d.a;
+  if (a.t !== "bomb" || a.as.length) return d;
+  const left = v.hand.filter(c => !a.cards.includes(c));
+  const extra = left.filter(c => G.rank(c) === a.r && !G.wild(c, v.l));
+  if (extra.length !== 1) return d;
+  const rest = left.filter(c => c !== extra[0]);
+  if (rest.length && G.moves(left, v.l, null, true).length) return d;
+  if (G.inventory(rest, v.l) < G.inventory(left, v.l)) return d;
+  const full = G.choices(v).find(m => m.t === "bomb" && m.r === a.r &&
+    m.b === a.b + 1 && !m.as.length);
+  if (!full) return d;
+  return {a: full, reason: "intactBomb", alt: a, other: "splitBomb"};
+}
 G.timing = (v, events, level = 4) => {
   if (level >= 14 && level <= 16) {
     lowPolicy ??= (typeof module !== "undefined" ? require("./research/low/strategy") : makeLow)(G);
     const base = G.timing(v, events, 11);
-    return lowPolicy.choose(v, level === 16 ? G.cover(v, base) : base, level - 13);
+    const choice = lowPolicy.choose(v, level === 16 ? G.cover(v, base) : base, level - 13);
+    return level === 16 ? intactBomb(v, choice) : choice;
   }
   timingModel ??= typeof module !== "undefined"
     ? require("./research/4f/timing.cjs") : makeTiming(G);
@@ -2767,6 +2783,8 @@ const explain = (k) =>
       "No unseen cards can beat this play, even with a bomb. I can finish on my next lead.",
       "根据已出的牌，没有人能压过这一手，炸弹也不行。下次领出时就能走完。",
     ),
+    intactBomb: t("Play the whole bomb. It beats more replies and avoids leaving one card of this rank behind.", "整副炸弹一起出，能压住更多牌，也不会拆出一张同点数的单牌。"),
+    splitBomb: t("The smaller bomb leaves one card of the same rank behind.", "小一档的炸弹会留下一张同点数的单牌。"),
     lowRun: t("Lead the straight to clear several low singles together while keeping the same number of bombs.", "先出顺子，一次带走多张小单牌，同时保留炸弹数量。"),
     lowSingle: t("Lead a low single while you have control. It has no natural straight and may be hard to play later.", "趁有牌权先走小单。这张牌无法自然成顺，留到后面可能难以脱手。"),
     plan: t(

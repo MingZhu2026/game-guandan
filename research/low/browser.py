@@ -6,7 +6,7 @@ const G=require('./engine'),L=require('./research/low/strategy')(G),out=[]
 for(let m=1;m<=3;m++)for(let i=1;i<=8;i++){
  const g=G.create(i)
  while(g.phase!=='end'){
-   const v=G.view(g),d=L.choose(v,G.timing(v,g.events,11),m)
+   const v=G.view(g),d=m===3?G.timing(v,g.events,16):L.choose(v,G.timing(v,g.events,11),m)
    out.push(d.a)
    G.act(g,d.a)
  }
@@ -35,7 +35,7 @@ with sync_playwright() as p:
           const v=G.view(h)
           G.step(h)
           const e=h.events.at(-1)
-          if(['lowSingle','lowRun'].includes(e.why.reason)&&why(e.why,v).includes('undefined'))throw Error('Explanation')
+          if(['lowSingle','lowRun','intactBomb'].includes(e.why.reason)&&why(e.why,v).includes('undefined'))throw Error('Explanation')
           out.push(e.a)
        }
      }

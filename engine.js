@@ -778,11 +778,27 @@ function dynamicTiming() {
     : makeDynamic(G,makeInventory(G));
 }
 G.inventory = (hand, level) => dynamicTiming().inventory(hand, level);
+// Combined decides when to bomb first. Avoid stranding a natural singleton.
+function intactBomb(v, d) {
+  const a = d.a;
+  if (a.t !== "bomb" || a.as.length) return d;
+  const left = v.hand.filter(c => !a.cards.includes(c));
+  const extra = left.filter(c => G.rank(c) === a.r && !G.wild(c, v.l));
+  if (extra.length !== 1) return d;
+  const rest = left.filter(c => c !== extra[0]);
+  if (rest.length && G.moves(left, v.l, null, true).length) return d;
+  if (G.inventory(rest, v.l) < G.inventory(left, v.l)) return d;
+  const full = G.choices(v).find(m => m.t === "bomb" && m.r === a.r &&
+    m.b === a.b + 1 && !m.as.length);
+  if (!full) return d;
+  return {a: full, reason: "intactBomb", alt: a, other: "splitBomb"};
+}
 G.timing = (v, events, level = 4) => {
   if (level >= 14 && level <= 16) {
     lowPolicy ??= (typeof module !== "undefined" ? require("./research/low/strategy") : makeLow)(G);
     const base = G.timing(v, events, 11);
-    return lowPolicy.choose(v, level === 16 ? G.cover(v, base) : base, level - 13);
+    const choice = lowPolicy.choose(v, level === 16 ? G.cover(v, base) : base, level - 13);
+    return level === 16 ? intactBomb(v, choice) : choice;
   }
   timingModel ??= typeof module !== "undefined"
     ? require("./research/4f/timing.cjs") : makeTiming(G);

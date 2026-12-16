@@ -170,6 +170,8 @@ const explain = (k) =>
       "No unseen cards can beat this play, even with a bomb. I can finish on my next lead.",
       "根据已出的牌，没有人能压过这一手，炸弹也不行。下次领出时就能走完。",
     ),
+    intactBomb: t("Play the whole bomb. It beats more replies and avoids leaving one card of this rank behind.", "整副炸弹一起出，能压住更多牌，也不会拆出一张同点数的单牌。"),
+    splitBomb: t("The smaller bomb leaves one card of the same rank behind.", "小一档的炸弹会留下一张同点数的单牌。"),
     lowRun: t("Lead the straight to clear several low singles together while keeping the same number of bombs.", "先出顺子，一次带走多张小单牌，同时保留炸弹数量。"),
     lowSingle: t("Lead a low single while you have control. It has no natural straight and may be hard to play later.", "趁有牌权先走小单。这张牌无法自然成顺，留到后面可能难以脱手。"),
     plan: t(
