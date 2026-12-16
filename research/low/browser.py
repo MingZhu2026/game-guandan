@@ -35,7 +35,7 @@ with sync_playwright() as p:
           const v=G.view(h)
           G.step(h)
           const e=h.events.at(-1)
-          if(['lowSingle','lowRun','intactBomb'].includes(e.why.reason)&&why(e.why,v).includes('undefined'))throw Error('Explanation')
+          if(['lowSingle','lowRun','intactBomb','saveHigh'].includes(e.why.reason)&&why(e.why,v).includes('undefined'))throw Error('Explanation')
           out.push(e.a)
        }
      }

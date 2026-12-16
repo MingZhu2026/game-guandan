@@ -190,6 +190,7 @@ const explain = (k) =>
       "A rival has at most two cards left. Spend the wild to contest the lead before they go out.",
       "有对手只剩一两张牌，破例用逢人配争夺牌权。",
     ),
+    saveHigh: t("Lead the lower single. If someone takes the lead, the higher card gives you more chances to finish in reply.", "先出小单。即使牌权被抢走，留下的大牌也更容易接别人的单牌走完。"),
     setup: t(
       "The remaining hand can go out in one play if we get the lead again.",
       "剩余手牌可以一次出完，但还需要再次获得出牌机会。",

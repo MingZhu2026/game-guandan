@@ -723,6 +723,18 @@ const G = (() => {
     return base;
   }
 
+  // If the lead is lost, the higher single has more ways to finish in reply.
+  function saveHigh(v, d) {
+    if (v.top || v.hand.length !== 2 || d.reason !== "setup" ||
+        d.a.t !== "one" || !v.played ||
+        v.counts.some((n,i) => n === 1 && i%2 !== v.turn%2)) return d;
+    const low = G.choices(v).find(a => a.t === "one" && a.p < d.a.p);
+    if (!low) return d;
+    const risk = threats(v, count(v, v.played))(d.a);
+    if (!risk.higher && !risk.bombPossible) return d;
+    return {a:low, reason:"saveHigh", alt:d.a, other:d.reason};
+  }
+
   function policy(v, d = 2) {
     // Legacy test fixtures without public history can still use the planner.
     return d === 2 && v.played ? counting(v, v.played) : planner(v, d);
@@ -752,6 +764,7 @@ const G = (() => {
     choices,
     policy,
     cover,
+    saveHigh,
     seen,
     step,
     act,
@@ -798,7 +811,7 @@ G.timing = (v, events, level = 4) => {
     lowPolicy ??= (typeof module !== "undefined" ? require("./research/low/strategy") : makeLow)(G);
     const base = G.timing(v, events, 11);
     const choice = lowPolicy.choose(v, level === 16 ? G.cover(v, base) : base, level - 13);
-    return level === 16 ? intactBomb(v, choice) : choice;
+    return level === 16 ? G.saveHigh(v, intactBomb(v, choice)) : choice;
   }
   timingModel ??= typeof module !== "undefined"
     ? require("./research/4f/timing.cjs") : makeTiming(G);

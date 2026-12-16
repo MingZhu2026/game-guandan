@@ -334,3 +334,25 @@ for (const difficulty of [0, 1, 2])
   assert.equal(G.timing(v,events,11).a.b,4);
   assert.equal(d.alt.b,4);
 }
+
+// Seed 5, deal 4. Mei has two singles and the lead.
+{
+  const v = {
+    turn:3,phase:"play",l:4,top:null,active:0,levels:[4,4],finish:[],
+    hand:[66,46],counts:[21,23,11,2],
+    played:[27,56,96,58,31,47,102,49,91,92,26,13,67,41,85,86,87,88,35,
+      55,70,104,82,107,99,19,73,6,1,2,52,39,93,80,0,90,23,77,10,89,
+      76,103,36,24,11,28,15,50,37,65,95]
+  };
+  const d = G.timing(v,[],16);
+  assert.equal(d.reason,"saveHigh");
+  assert.equal(d.a.r,9);
+  assert.equal(d.alt.r,14);
+  assert.equal(G.timing({...v,counts:[1,23,11,2],played:v.played.concat(
+    Array.from({length:108},(_,i)=>i).filter(c=>!v.played.includes(c)&&!v.hand.includes(c)).slice(0,20)
+  )},[],16).a.r,14);
+  // No higher cards or bombs possible.
+  const safe = {...v,hand:[53,46],counts:[2,2,2,2],
+    played:Array.from({length:108},(_,i)=>i).filter(c=>![53,46,0,1,2,3,4,5].includes(c))};
+  assert.equal(G.timing(safe,[],16).a.r,16);
+}
