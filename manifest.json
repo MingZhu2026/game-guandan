@@ -1,8 +1,8 @@
 {
   "name": "Guandan",
-  "version": "0.9.2",
-  "strategyCommit": "64f931a18f2506806f3d2d87372c080e599833c6",
-  "researchRecord": "bcd51edd614474fc2ef7718ba855632f21ae7c36",
+  "version": "0.9.3",
+  "strategyCommit": "310295e1d936332bee119f54d8d0bbe58479dc6a",
+  "researchRecord": "5121cdbd4ab4ff6158796af4b29a8e796ae354f4",
   "run": "RUN-0006",
   "factoryCommit": "6e6a8dd5ed4a14572aab4f40d5a1edc5e66eda25",
   "input": "BRIEF.md",
