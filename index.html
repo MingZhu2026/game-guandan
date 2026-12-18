@@ -762,7 +762,7 @@ hr {
 }
 .lotus select,
 .lotus input,
-.lotus button:not(.card, .gold) {
+.lotus button:not(.card, .gold, .tag) {
   background: #fffff47d;
   color: #1a4b47;
 }
@@ -1163,7 +1163,87 @@ body[data-skin="premium"] .playing .felt:before {
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
-</style><body><main></main><dialog></dialog><div role="status" id="toast"></div><script>const gameVersion="1.0.0";
+.bundles,
+.picker,
+.bundle > div {
+  display: flex;
+  justify-content: center;
+}
+.bundles,
+.picker {
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  --cw: clamp(40px, min(11vw, 7.4vh), 70px);
+  --step: calc(var(--cw) * 0.48);
+}
+.bundle {
+  text-align: center;
+  color: #e4f3ff;
+  background: #122539bd;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.bundle.power {
+  background: #793c26;
+  color: #ffdda2;
+}
+.bundle.pinned {
+  background: #125952;
+  color: #defff2;
+}
+.bundle > .tag,
+.bundle > span {
+  display: block;
+  width: 100%;
+  padding: 0 2px;
+  height: 23px;
+  font: bold 11px/23px system-ui;
+  border: 0;
+  color: inherit;
+  background: none;
+  opacity: 1;
+  border-radius: 0;
+}
+.bundle > .tag:hover,
+.bundle > .tag[aria-pressed="true"] {
+  background: #ffffff33;
+}
+.bundle .card.chosen,
+.picker .card.chosen {
+  transform: translateY(-4px);
+  box-shadow: inset 0 0 0 3px #ff9e5a;
+}
+.picker {
+  gap: 8px 3px;
+  margin: 15px auto;
+  --cw: clamp(34px, 10vw, 49px);
+  --step: var(--cw);
+}
+.organize {
+  text-align: center;
+}
+.line [data-act="organize"] {
+  border: 1px solid currentColor;
+  border-radius: 18px;
+  padding: 5px 10px;
+}
+@media (max-width: 700px) {
+  .bundles {
+    gap: 4px 6px;
+    --cw: clamp(35px, 10.5vw, 48px);
+    --step: calc(var(--cw) * 0.49);
+  }
+  .bundle > .tag,
+  .bundle > span {
+    font-size: 10px;
+    height: 21px;
+    line-height: 21px;
+  }
+  .line [data-act="organize"] {
+    padding: 4px 6px;
+  }
+}
+</style><body><main></main><dialog></dialog><div role="status" id="toast"></div><script>const gameVersion="1.1.0";
 const rules=["\n<h3>2.1 Deal and rank</h3><br><br>Two decks including jokers give 108 cards, 27 each, no bottom. Play counterclockwise. Randomize the opening leader. Both teams start at 2. Later deals use the updated level of the previous first finisher’s team. Rank high to low is big joker, small joker, level, then ace through 2 skipping the level. Suits are equal. The two hearts of the level rank may play naturally or represent any non-joker card, including in straight flushes and bombs. Sequences use natural rank order including the level. Ace can be low or high without wrapping.<br><br><h3>2.2 Plays and comparisons</h3><br><br>- Singles, pairs, triples, a triple plus a pair of another rank, five-card straights, three consecutive pairs and two consecutive triples. Ordinary plays beat only the same type. Compare triples in full houses and highest ranks in sequences. Jokers can play singly or as identical pairs and cannot join sequences.\n- Bombs ascend from four of a kind to five of a kind, five-card straight flush, six or more of a kind by length, then all four jokers. Bombs beat all ordinary plays. Compare equal-length rank bombs by rank and straight flushes by highest card. Ties cannot beat. Wild and natural combinations compare equally.<br><br><h3>2.3 Control, partner lead and advancement</h3><br><br>The leader must play. Others may beat or pass. Passing does not prevent a later response. Once every remaining player other than the last successful player passes in succession, that player leads again. If they went out unbeaten, their partner leads (接风). If both are out, the deal has ended.<br><br>Rank players by finishing order. Third place determines last place. Teammates finishing first and second earn a double victory. The first finisher’s team advances 3, 2 or 1 levels when the partner finishes second, third or last respectively. Cap at ace.<br><br><h3>Three attempts at ace</h3><br><br>Mark a team A1 when it reaches ace. A1, A2 and A3 indicate the first, second and third attempts. Ace remains the level rank and both aces of hearts are wild throughout. The deal that earns ace does not count as an attempt.<br><br>Count an attempt only when the deal is played at that team’s own ace level. Finishing first with the partner second or third wins the match immediately, including on A3. Every other result is a failure, including first and last. On failure follow A1 → A2 → A3 → 2 instead of applying ordinary advancement to that team. The third failure sends the team back to 2 and clears its counter. Reaching ace again starts at A1.<br><br>Track the teams independently. The next deal uses the first finisher’s team level after settlement. For example, if our team fails at A1 and a rival finishes first, we retain A2 while the rivals play their level. Even a deal at their ace costs us no attempts. Once we regain first place, our next deal is at A2.<br><br>Show both teams’ levels and identify whose level is active. Explain success, failure or reset at settlement. Preserve both counters across saves, resume, export and replay.<br><br><h3>2.4 Tribute and return </h3><br><br>No opening tribute. Later, last pays first. After a double victory both losing players pay. The higher tribute goes to first and the other to second. Break ties by proximity counterclockwise from first. Give the highest card excluding wild hearts. Return a non-level card of natural rank 2 through 10, otherwise the lowest non-joker, otherwise the lowest card. Exchanges are public.<br><br>If the sole payer holds both big jokers or the two payers hold both between them, cancel the exchange and let the previous first finisher lead. Otherwise the player paying first place leads.\n","\n<h3>2.1 发牌与点数</h3><br><br>两副含王共 108 张，每人 27 张，无底牌。逆时针行动，首局随机首出。双方从 2 开始，之后打上局头游方的新级别。单张从大到小为大王、小王、级牌、A 至 2（跳过级牌）。花色不分大小。两张红桃级牌是逢人配，可按本牌使用或代替任意非王牌，包括同花顺和炸弹中的牌。顺子类按自然点数排列，级牌归位，A 可作 1 或最高，不可跨端。<br><br><h3>2.2 牌型与比较</h3><br><br>- 单张、对子、三张、三带二（另一点数的对子）、五张顺子、三连对、两连三张（钢板）。普通牌须同型才能压，三带二比三张，连续牌型比最高点。王可单出或同色王成对，不参加连续牌型。\n- 炸弹从小到大依次为四张同点、五张同点、五张同花顺、六张及以上同点（张数多者大）、四王。炸弹压所有普通牌。同张数同点炸弹比点数，同花顺比最高点，平手不能压。逢人配组成的牌与天然牌同等比较。<br><br><h3>2.3 牌权、接风与升级</h3><br><br>领出不可过。其余玩家可压或过，过后轮到自己仍可再压。当最后出牌者之外所有仍有手牌的人连续过牌，该玩家重新领出。若其已出完且无人压住，搭档接风。搭档也已出完则本局已结束。<br><br>按出完顺序排名，第三人出完即确定末游。若前两名同队，记双下。头游方按搭档第二、第三、第四分别升 3、2、1 级，最高到 A。<br><br><h3>打 A 与退回 2</h3><br><br>首次升到 A 时标为 A1。A1、A2、A3 分别代表第一、第二、第三次打 A，级牌均为 A，逢人配均为红桃 A。升到 A 的那一局不计为尝试。<br><br>只有本局打本队的 A 时才计一次。若本队取得头游且搭档为二游或三游，立即通关，第三次也一样。其余结果均为失败，包括本队拿头游但搭档垫底。失败时按 A1 → A2 → A3 → 2 处理，取代本队当局的常规升级。第三次失败称为“退回 2”，清空次数，下次升到 A 从 A1 重新开始。<br><br>双方独立计次。下一局打头游方结算后的级别。例如我方打 A1 失败，对方拿到头游，我方保留 A2。对方打自己的级别时，即使也打 A，我方也不消耗次数。等我方重新取得头游，下一局才打我方的 A2。<br><br>牌桌上显示双方级别和本局打哪一方的级别。结算说明通关、失败或退级的原因。存档、续玩、导出和复盘均保留双方的尝试次数。<br><br><h3>2.4 进贡与还贡</h3><br><br>首局无贡。之后末游向头游进贡。双下时两名落败者各进一张，较大者给头游，另一张给二游。同大时从头游逆时针数先遇到的进贡者给头游。进贡须给最大非逢人配，受贡者还一张自然点数为 2 至 10 的非级牌，若没有则还最小非王牌，仍没有则还最小牌。交换公开。<br><br>单贡者持两张大王，或双贡方合计持两张大王时抗贡，免交换，头游首出。正常由给头游进贡者首出。\n"];
 function makeInventory(G) {const runs = Array.from({ length: 40 }, (_, i) =>
   Array.from(
@@ -2624,6 +2704,57 @@ G.timing = (v, events, level = 4) => {
   return { ...d, a: d.alt, alt: d.a, changed: !d.changed };
 };
 
+// A display partition only. Never change the deal, legal plays or bot views.
+function organizeHand(G, hand, level, pins = []) {
+  let left = hand.slice();
+  const groups = [];
+  function take(move, pinned = false) {
+    groups.push({ ...move, pinned });
+    left = left.filter((c) => !move.cards.includes(c));
+  }
+  for (const pin of pins) {
+    if (!pin.cards.every((c) => left.includes(c))) continue;
+    const match = G.moves(pin.cards, level, null, true).find((a) =>
+      ["t", "r", "s", "extra"].every((k) => pin[k] === a[k]),
+    );
+    if (match) take(match, true);
+  }
+  // Reserve wild hearts for manual assignments. Prefer intact natural bombs,
+  // then sequences, favoring ones that leave other sets intact.
+  const priority = {
+    plates: 60,
+    pairs: 60,
+    run: 50,
+    house: 40,
+    three: 30,
+    pair: 20,
+  };
+  while (left.length) {
+    let best,
+      high = -Infinity;
+    const counts = new Map();
+    for (const c of left)
+      counts.set(G.rank(c), (counts.get(G.rank(c)) || 0) + 1);
+    for (const a of G.moves(left, level)) {
+      if (a.t === "one" || a.as.length) continue;
+      const ranks = a.cards.map(G.rank);
+      let score = a.b ? 100 + a.b : priority[a.t];
+      for (const r of new Set(ranks))
+        if (counts.get(r) > ranks.filter((x) => x === r).length)
+          score -= counts.get(r) >= 4 ? 12 : 1;
+      if (score > high) {
+        high = score;
+        best = a;
+      }
+    }
+    if (!best) break;
+    take(best);
+  }
+  while (left.length) groups.push({ t: "loose", cards: left.splice(0, 9) });
+  return groups;
+}
+if (typeof module !== "undefined") module.exports = organizeHand;
+
 const $ = (s) => document.querySelector(s),
   app = $("main"),
   modal = $("dialog");
@@ -3267,7 +3398,7 @@ function home() {
     "</section></div>"
   );
 }
-function card(c, hand = false) {
+function card(c, hand = false, selection=sel, prefix="c") {
   let r = G.rank(c),
     s = G.suit(c),
     w = G.wild(c, g.l),
@@ -3284,14 +3415,14 @@ function card(c, hand = false) {
     "card " +
     (red ? "red " : "") +
     (w ? "wild " : r === g.l ? "level " : "") +
-    (hand && sel.includes(c) ? "chosen" : "");
+    (hand && selection.includes(c) ? "chosen" : "");
   return hand
     ? btn(
-        "c" + c,
+        prefix + c,
         content,
         cls,
         'aria-pressed="' +
-          sel.includes(c) +
+          selection.includes(c) +
           '" aria-label="' +
           label(c) +
           (w ? t(" wild", " 逢人配") : "") +
@@ -3299,7 +3430,141 @@ function card(c, hand = false) {
       )
     : '<span class="' + cls + '">' + content + "</span>";
 }
+let grouped = read("grouped") ?? true,
+  editing = [],
+  bundles = [];
+function livePins() {
+  return g.organizer?.num === g.num
+    ? g.organizer.pins.filter((a) =>
+        a.cards.every((c) => g.hands[0].includes(c)),
+      )
+    : [];
+}
 function hand() {
+  if (!grouped || g.phase !== "play") return rankHand();
+  bundles = organizeHand(G, g.hands[0], g.l, livePins());
+  return (
+    '<div class="bundles">' +
+    bundles
+      .map((a, i) => {
+        const loose = a.t === "loose",
+          title = loose ? t("Singles", "散牌") : action(a.t);
+        const caption =
+          (a.pinned ? "★ " : "") +
+          title +
+          (a.as?.length ? " ✦" + a.as.map(rank).join(",") : "");
+        const picked = a.cards.every((c) => sel.includes(c));
+        return (
+          '<div class="bundle ' +
+          (a.pinned ? "pinned" : a.b ? "power" : "") +
+          '">' +
+          (loose
+            ? "<span>" + title + "</span>"
+            : btn(
+                "bundle" + i,
+                caption,
+                "tag",
+                'title="' +
+                  desc(a) +
+                  '" aria-pressed="' +
+                  picked +
+                  '" ' +
+                  (myTurn() ? "" : "disabled"),
+              )) +
+          "<div>" +
+          a.cards.map((c) => card(c, true)).join("") +
+          "</div></div>"
+        );
+      })
+      .join("") +
+    "</div>"
+  );
+}
+function interpretations() {
+  return editing.length < 2 ? [] : G.moves(editing, g.l, null, true);
+}
+function organizeBox() {
+  const pins = livePins(),
+    opts = interpretations();
+  const overlap = pins.some((a) => a.cards.some((c) => editing.includes(c)));
+  const scroll = modal.open ? modal.scrollTop : 0;
+  openBox(
+    t("Organize hand", "理牌"),
+    '<div class="organize">' +
+      btn(
+        "layout",
+        grouped
+          ? t("Switch to rank order", "切换为按点数排列")
+          : t("Show groups", "按牌型排列"),
+      ) +
+      "<p>" +
+      t(
+        "Pick cards to pin a combo. Tap a group name at the table to select it. Wild hearts stay free until pinned.",
+        "选牌后固定牌组。牌桌上点击组名即可整组选牌。逢人配默认留作散牌。",
+      ) +
+      "</p>" +
+      '<div class="picker">' +
+      g.hands[0].map((c) => card(c, true, editing, "pick")).join("") +
+      "</div>" +
+      btn("unpick", t("Clear", "清空选择") + " · " + editing.length) +
+      (overlap
+        ? "<p>" +
+          t("Saving replaces overlapping groups.", "保存将替换有重叠的牌组。") +
+          "</p>"
+        : "") +
+      (opts.length
+        ? opts
+            .map((a, i) =>
+              btn("pin" + i, t("★ Pin ", "★ 固定 ") + desc(a), "full"),
+            )
+            .join("")
+        : editing.length
+          ? "<p>" +
+            t("Select a legal combination.", "请选择完整的合法牌型。") +
+            "</p>"
+          : "") +
+      pins
+        .map((a, i) =>
+          btn(
+            "free" + i,
+            t("Unpin ", "取消固定 ") + desc(a) + " · " + names(a.cards),
+            "full",
+          ),
+        )
+        .join("") +
+      btn("close", t("Done", "完成"), "full") +
+      "</div>",
+  );
+  modal.scrollTop = scroll;
+}
+function organizeClick(id) {
+  if (id === "organize") editing = sel.slice();
+  else if (id.startsWith("pick")) {
+    const c = +id.slice(4);
+    editing = editing.includes(c)
+      ? editing.filter((x) => x !== c)
+      : [...editing, c];
+  } else if (id === "unpick") editing = [];
+  else {
+    let pins = livePins();
+    if (id === "layout") grouped = !grouped;
+    else if (id.startsWith("free")) pins.splice(+id.slice(4), 1);
+    else {
+      const move = interpretations()[+id.slice(3)];
+      pins = pins.filter((a) => !a.cards.some((c) => editing.includes(c)));
+      pins.push(move);
+      grouped = true;
+      editing = [];
+      sel = [];
+    }
+    g.organizer = { num: g.num, pins };
+    write("grouped", grouped);
+    save();
+    draw();
+  }
+  organizeBox();
+}
+function rankHand() {
   let cards = g.hands[0],
     n = Math.ceil(
       cards.length / (innerWidth < 520 ? 10 : innerWidth < 900 ? 16 : 28),
@@ -3435,6 +3700,7 @@ function table() {
     "</span><b>" +
     status +
     "</b>" +
+    (g.phase==="play" && g.hands[0].length ? btn("organize",t("Organize","理牌")):"")+
     btn("speed", fast ? "2×" : "1×") +
     '</div><div class="hand">' +
     hand() +
@@ -3862,6 +4128,12 @@ document.onclick = (e) => {
         : t("Off", "关闭");
     }
     return;
+  }
+  if (/^(organize|layout|unpick|(pick|pin|free)\d+)$/.test(id)) return organizeClick(id);
+  if (/^bundle\d+$/.test(id) && myTurn()) {
+    const cards=bundles[+id.slice(6)].cards;
+    sel=cards.every(c=>sel.includes(c))?[]:cards.slice();
+    return draw();
   }
   if (modal.open) modal.close();
   if (id === "lang") {
