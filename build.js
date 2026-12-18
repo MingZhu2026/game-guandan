@@ -30,7 +30,7 @@ return inventory; }`,
   `function makeInference(G){
 ${inference}
 }`,
-  ...["models.js", "sampling.js", "learned.js", "research/low/strategy.js", "engine.js"].map(read),
+  ...["models.js", "sampling.js", "learned.js", "research/low/strategy.js", "engine.js", "organizer.js"].map(read),
 ].join("\n");
 fs.writeFileSync(
   "index.html",

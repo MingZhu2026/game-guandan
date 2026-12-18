@@ -641,7 +641,7 @@ function home() {
     "</section></div>"
   );
 }
-function card(c, hand = false) {
+function card(c, hand = false, selection=sel, prefix="c") {
   let r = G.rank(c),
     s = G.suit(c),
     w = G.wild(c, g.l),
@@ -658,14 +658,14 @@ function card(c, hand = false) {
     "card " +
     (red ? "red " : "") +
     (w ? "wild " : r === g.l ? "level " : "") +
-    (hand && sel.includes(c) ? "chosen" : "");
+    (hand && selection.includes(c) ? "chosen" : "");
   return hand
     ? btn(
-        "c" + c,
+        prefix + c,
         content,
         cls,
         'aria-pressed="' +
-          sel.includes(c) +
+          selection.includes(c) +
           '" aria-label="' +
           label(c) +
           (w ? t(" wild", " 逢人配") : "") +
@@ -673,7 +673,141 @@ function card(c, hand = false) {
       )
     : '<span class="' + cls + '">' + content + "</span>";
 }
+let grouped = read("grouped") ?? true,
+  editing = [],
+  bundles = [];
+function livePins() {
+  return g.organizer?.num === g.num
+    ? g.organizer.pins.filter((a) =>
+        a.cards.every((c) => g.hands[0].includes(c)),
+      )
+    : [];
+}
 function hand() {
+  if (!grouped || g.phase !== "play") return rankHand();
+  bundles = organizeHand(G, g.hands[0], g.l, livePins());
+  return (
+    '<div class="bundles">' +
+    bundles
+      .map((a, i) => {
+        const loose = a.t === "loose",
+          title = loose ? t("Singles", "散牌") : action(a.t);
+        const caption =
+          (a.pinned ? "★ " : "") +
+          title +
+          (a.as?.length ? " ✦" + a.as.map(rank).join(",") : "");
+        const picked = a.cards.every((c) => sel.includes(c));
+        return (
+          '<div class="bundle ' +
+          (a.pinned ? "pinned" : a.b ? "power" : "") +
+          '">' +
+          (loose
+            ? "<span>" + title + "</span>"
+            : btn(
+                "bundle" + i,
+                caption,
+                "tag",
+                'title="' +
+                  desc(a) +
+                  '" aria-pressed="' +
+                  picked +
+                  '" ' +
+                  (myTurn() ? "" : "disabled"),
+              )) +
+          "<div>" +
+          a.cards.map((c) => card(c, true)).join("") +
+          "</div></div>"
+        );
+      })
+      .join("") +
+    "</div>"
+  );
+}
+function interpretations() {
+  return editing.length < 2 ? [] : G.moves(editing, g.l, null, true);
+}
+function organizeBox() {
+  const pins = livePins(),
+    opts = interpretations();
+  const overlap = pins.some((a) => a.cards.some((c) => editing.includes(c)));
+  const scroll = modal.open ? modal.scrollTop : 0;
+  openBox(
+    t("Organize hand", "理牌"),
+    '<div class="organize">' +
+      btn(
+        "layout",
+        grouped
+          ? t("Switch to rank order", "切换为按点数排列")
+          : t("Show groups", "按牌型排列"),
+      ) +
+      "<p>" +
+      t(
+        "Pick cards to pin a combo. Tap a group name at the table to select it. Wild hearts stay free until pinned.",
+        "选牌后固定牌组。牌桌上点击组名即可整组选牌。逢人配默认留作散牌。",
+      ) +
+      "</p>" +
+      '<div class="picker">' +
+      g.hands[0].map((c) => card(c, true, editing, "pick")).join("") +
+      "</div>" +
+      btn("unpick", t("Clear", "清空选择") + " · " + editing.length) +
+      (overlap
+        ? "<p>" +
+          t("Saving replaces overlapping groups.", "保存将替换有重叠的牌组。") +
+          "</p>"
+        : "") +
+      (opts.length
+        ? opts
+            .map((a, i) =>
+              btn("pin" + i, t("★ Pin ", "★ 固定 ") + desc(a), "full"),
+            )
+            .join("")
+        : editing.length
+          ? "<p>" +
+            t("Select a legal combination.", "请选择完整的合法牌型。") +
+            "</p>"
+          : "") +
+      pins
+        .map((a, i) =>
+          btn(
+            "free" + i,
+            t("Unpin ", "取消固定 ") + desc(a) + " · " + names(a.cards),
+            "full",
+          ),
+        )
+        .join("") +
+      btn("close", t("Done", "完成"), "full") +
+      "</div>",
+  );
+  modal.scrollTop = scroll;
+}
+function organizeClick(id) {
+  if (id === "organize") editing = sel.slice();
+  else if (id.startsWith("pick")) {
+    const c = +id.slice(4);
+    editing = editing.includes(c)
+      ? editing.filter((x) => x !== c)
+      : [...editing, c];
+  } else if (id === "unpick") editing = [];
+  else {
+    let pins = livePins();
+    if (id === "layout") grouped = !grouped;
+    else if (id.startsWith("free")) pins.splice(+id.slice(4), 1);
+    else {
+      const move = interpretations()[+id.slice(3)];
+      pins = pins.filter((a) => !a.cards.some((c) => editing.includes(c)));
+      pins.push(move);
+      grouped = true;
+      editing = [];
+      sel = [];
+    }
+    g.organizer = { num: g.num, pins };
+    write("grouped", grouped);
+    save();
+    draw();
+  }
+  organizeBox();
+}
+function rankHand() {
   let cards = g.hands[0],
     n = Math.ceil(
       cards.length / (innerWidth < 520 ? 10 : innerWidth < 900 ? 16 : 28),
@@ -809,6 +943,7 @@ function table() {
     "</span><b>" +
     status +
     "</b>" +
+    (g.phase==="play" && g.hands[0].length ? btn("organize",t("Organize","理牌")):"")+
     btn("speed", fast ? "2×" : "1×") +
     '</div><div class="hand">' +
     hand() +
@@ -1236,6 +1371,12 @@ document.onclick = (e) => {
         : t("Off", "关闭");
     }
     return;
+  }
+  if (/^(organize|layout|unpick|(pick|pin|free)\d+)$/.test(id)) return organizeClick(id);
+  if (/^bundle\d+$/.test(id) && myTurn()) {
+    const cards=bundles[+id.slice(6)].cards;
+    sel=cards.every(c=>sel.includes(c))?[]:cards.slice();
+    return draw();
   }
   if (modal.open) modal.close();
   if (id === "lang") {
