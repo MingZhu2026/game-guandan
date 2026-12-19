@@ -1,18 +1,18 @@
 {
   "name": "Guandan",
-  "version": "1.1.0",
-  "strategyCommit": "eef0fa89c49ec5a9715661b010d07f9178fc71d9",
-  "researchRecord": "9228fa2e56686953137bd354c926840f12eaadac",
+  "version": "1.2.0",
+  "strategyCommit": "963d53fa0d4671022821b78164eba446b8171328",
+  "researchRecord": "4ea14ff69f957179818c948a022989fbce400374",
   "run": "RUN-0006",
   "factoryCommit": "6e6a8dd5ed4a14572aab4f40d5a1edc5e66eda25",
   "input": "BRIEF.md",
-  "sha256": "e98f792d1e8f8d0aa3fed254c1a11b8cc36236f374dfef492013ae55340bc8f2",
+  "sha256": "e11a12d34c593e62bb4dfedfb720da8311fb01b6c8702a84582d5b5ec01f57a2",
   "entry": "index.html",
-  "defaultStrategy": "Low Cards Combined",
-  "defaultBot": 16,
+  "defaultStrategy": "Eight-card bomb timing",
+  "defaultBot": 17,
   "difficulty": {
     "easy": 2,
     "medium": 4,
-    "hard": 16
+    "hard": 17
   }
 }

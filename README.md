@@ -1,6 +1,16 @@
 # Guandan · 荷塘掼蛋
 
-[Play Guandan online · 在线玩掼蛋 · v1.1.0](https://mingzhu2026.github.io/game-guandan/?v=1.1.0)
+[Play Guandan online · 在线玩掼蛋 · v1.2.0](https://mingzhu2026.github.io/game-guandan/?v=1.2.0)
+
+## v1.2.0 · Hard and Advisor · 困难与出牌建议
+
+Hard bots and the Advisor now save bombs more often when the opponent winning the trick has more than eight cards left. At eight or fewer, they contest the lead more readily. They also stop assuming that a partner with three cards holds a triple.
+
+困难电脑和出牌建议会根据当前压牌对手的剩余张数调整炸弹时机。对手超过八张时更倾向于留炸，剩八张或更少时更积极争夺牌权。首出时也不再仅凭搭档的剩余张数判断牌型。
+
+Start a new game to try the updated bots. Saved games keep their previous bots. 开新局即可体验新版电脑，旧存档保留原有电脑策略。
+
+In 800 side-swapped matches against v1.1.0 Hard, the new team won 463 (57.88%) and swept 117 of 171 decisive seed pairs (68.42%). [Strategy report](https://github.com/MingZhu2026/game-guandan/tree/v1.2.0/research/tempo)
 
 ## Hand organizer · 理牌
 
@@ -10,19 +20,19 @@ Tap a group name to select its cards. Use **Organize** to pin custom combination
 
 ## Difficulty levels · 难度选择
 
-[Download the offline game · 下载离线版](https://mingzhu2026.github.io/game-guandan/Guandan-1.1.0.zip), extract the ZIP and open index.html in a browser without installation or an account.
+[Download the offline game · 下载离线版](https://mingzhu2026.github.io/game-guandan/Guandan-1.2.0.zip), extract the ZIP and open index.html in a browser without installation or an account.
 
 | Level | Strategy | Bot ID |
 |---|---|---|
 | Easy · 简单 | Counting | 2 |
 | Medium · 中等 | Original 4F bomb timing | 4 |
-| Hard · 困难 | v0.9.3 Combined | 16 |
+| Hard · 困难 | Eight-card bomb timing · 八张牌炸弹策略 | 17 |
 
 Choose each seat independently. All computer seats start on Hard and the Advisor uses Hard. Saved matches retain their original strategies.
 
 搭档和两位对手的难度可以分别设置，默认均为困难。出牌建议使用困难策略。旧存档保留原来的策略。
 
-## Hard strategy · Low Cards Combined · 小牌综合
+## Previous Hard strategy · Low Cards Combined · 小牌综合
 
 With two singles left, Combined and the Advisor now favor leading the lower card so the higher one can win a later reply. They keep the previous strategy when the higher card is unbeatable or an opponent has only one card left.
 
@@ -42,7 +52,7 @@ Combined v0.9.0 won 324 of 600 seat-swapped matches against Spend Surplus. To re
 
 新牌局的搭档、两位对手和出牌建议默认使用「小牌综合」。在「多炸多用」的基础上，优先考虑用自然顺子带走多张小单，或趁有牌权提前走掉难以成顺的小单。旧存档保留原有设置。
 
-[Release notes](https://github.com/MingZhu2026/game-guandan/releases/tag/v1.1.0)
+[Release notes](https://github.com/MingZhu2026/game-guandan/releases/tag/v1.2.0)
 
 ## Playing the game
 
@@ -81,12 +91,12 @@ To repeat the paired comparison, save the previous engine with `git show 1c4e528
 
 ## Hand planning · v0.5.0-playtest
 
-[Play online](https://mingzhu2026.github.io/game-guandan/?v=1.1.0) or open index.html offline. Select Hard · Planner (困难 · 规划) for any computer seat. New tables default to Hard for the partner and both opponents. Each difficulty can be changed independently. Advice also uses the planner. It compares possible groups in the remaining hand using only the acting player's view. Easy and Medium retain their previous policies.
+[Play online](https://mingzhu2026.github.io/game-guandan/?v=1.2.0) or open index.html offline. Select Hard · Planner (困难 · 规划) for any computer seat. New tables default to Hard for the partner and both opponents. Each difficulty can be changed independently. Advice also uses the planner. It compares possible groups in the remaining hand using only the acting player's view. Easy and Medium retain their previous policies.
 
 [4B research](https://github.com/MingZhu2026/game-guandan/tree/a8b5e34/research/4b) won 792 of 1,000 seat-swapped matches against [previous Hard](https://github.com/MingZhu2026/game-guandan/tree/21f24b5). This measures automated teams. Human playtesting is underway. Save a replay with the deal and turn number for any surprising play.
 
 ## Card counting · v0.6.0-playtest
 
-[Play online](https://mingzhu2026.github.io/game-guandan/?v=1.1.0) or open index.html offline. Hard · Counting (困难 · 记牌) and Advisor now count public plays in each deal. With twelve cards or fewer they use the remaining card pool to compare replies and look for a lead nobody can beat followed by a finish. The pool includes the partner. A possible bomb may be split among several hands. Strategy review reconstructs the cards seen before each human decision.
+[Play online](https://mingzhu2026.github.io/game-guandan/?v=1.2.0) or open index.html offline. Hard · Counting (困难 · 记牌) and Advisor now count public plays in each deal. With twelve cards or fewer they use the remaining card pool to compare replies and look for a lead nobody can beat followed by a finish. The pool includes the partner. A possible bomb may be split among several hands. Strategy review reconstructs the cards seen before each human decision.
 
 The [4D.1 challenger](https://github.com/MingZhu2026/game-guandan/tree/efcbd71/research/4d1) beat v0.5.0-playtest in 565 of 1,000 automated matches. The ownership and response-history experiments remain disabled. Easy and Medium retain their previous strategies.

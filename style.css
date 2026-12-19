@@ -831,7 +831,7 @@ hr {
   .felt {
     --edge: 55px;
     --spaceX: calc(48vw - 57px);
-    min-height: 290px;
+    min-height: clamp(304px, calc(158px + 22vh), 342px);
   }
   .m2 {
     top: 53px;
