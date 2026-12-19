@@ -32,7 +32,7 @@ let zh = read("zh") ?? true,
   fast = false;
 const t = (en, cn) => (zh ? cn : en),
   rand = () => String(Math.floor(1e6 + Math.random() * 9e6));
-let draft = { seed: rand(), bots: [16, 16, 16, 16] };
+let draft = { seed: rand(), bots: [17, 17, 17, 17] };
 const player = (i) =>
   t(["You", "Rui", "Lin", "Mei"][i], ["你", "阿瑞", "小林", "阿梅"][i]);
 const team = (i) => (i ? t("Rivals", "对方") : t("Us", "我方"));
@@ -577,8 +577,8 @@ function head() {
 }
 const difficulty = (i) =>
   t(
-    ["Legacy easy", "Legacy medium", "Easy", "Forecast", "Medium", "Always bomb", "Selective +0.15", "Balanced +0.27", "Patient +0.45", "Always pass", "Stage only", "Spend surplus", "Protect surplus", "Last resort", "Low straights", "Low singles", "Hard"][i],
-    ["旧版简单", "旧版中等", "简单", "预测", "中等", "逢机必炸", "择机 +0.15", "均衡 +0.27", "谨慎 +0.45", "逢机必过", "按阶段", "多炸多用", "多炸少用", "最后关头", "小牌顺子", "先走小单", "困难"][i],
+    ["Legacy easy", "Legacy medium", "Easy", "Forecast", "Medium", "Always bomb", "Selective +0.15", "Balanced +0.27", "Patient +0.45", "Always pass", "Stage only", "Spend surplus", "Protect surplus", "Last resort", "Low straights", "Low singles", "Hard (1.1)", "Hard"][i],
+    ["旧版简单", "旧版中等", "简单", "预测", "中等", "逢机必炸", "择机 +0.15", "均衡 +0.27", "谨慎 +0.45", "逢机必过", "按阶段", "多炸多用", "多炸少用", "最后关头", "小牌顺子", "先走小单", "困难 (1.1)", "困难"][i],
   );
 function home() {
   return (
@@ -615,7 +615,7 @@ function home() {
           '</small></b><select data-bot="' +
           i +
           '">' +
-          [2, 4, 16]
+          [2, 4, 17]
             .map(
               (d) =>
                 '<option value="' +
@@ -1091,7 +1091,7 @@ function historyBox() {
 }
 const moveText = (a) => "<b>" + desc(a) + "</b>　" + names(a.cards);
 function advise(v, events) {
-  const d = G.timing(v, events, 16);
+  const d = G.timing(v, events, 17);
   if (v.phase !== "play" || v.played.length < 60 || d.forecast) return d;
   // Show forecasts on request even when the planner kept its usual move.
   return {...d, forecast:G.learned.predict(v,G.learned.visible(events,v.l))};
@@ -1122,7 +1122,11 @@ function timingText(d,v) {
     t(who+" is out. Passing around gives the lead to their partner.",who+" 已走完。若都过牌，对方搭档将接风。");
   const tip = play ? t("Bomb to contest the lead now.", "现在出炸弹争夺牌权。") :
     t("Pass to keep the bomb for a later trick.", "先过牌，留炸弹等下一轮机会。");
-  return title + style + tip + " " + context + "<br>" + cost + " " + after + "<br>" + stock +
+  const pressure = d.style !== 17 || d.exit || d.threat || !v.counts[v.top.seat] ? "" :
+    v.counts[v.top.seat] > 8
+      ? t(" With more than eight cards left, there’s less urgency to stop them.", " 对方还剩超过八张，可以考虑留炸。")
+      : t(" With eight or fewer cards left, taking the lead is more urgent.", " 对方只剩八张或更少，争夺牌权更紧迫。");
+  return title + style + tip + " " + context + pressure + "<br>" + cost + " " + after + "<br>" + stock +
     "<br><small>"+t("Only this bomb and passing were compared.", "这里只比较了这一副炸弹与过牌。")+"</small>";
 }
 function why(d,v) {

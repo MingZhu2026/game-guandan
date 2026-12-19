@@ -353,7 +353,7 @@ const G = (() => {
           take ? "bombStop" : "bomb",
         ];
       }
-      if (!top && counts[partner] === n && n <= 3)
+      if (!v.eightCard && !top && counts[partner] === n && n <= 3)
         return [90 - a.p - damage * 2, "feed"];
       return [
         22 + 5 * n - a.p - damage,
@@ -807,6 +807,8 @@ function intactBomb(v, d) {
   return {a: full, reason: "intactBomb", alt: a, other: "splitBomb"};
 }
 G.timing = (v, events, level = 4) => {
+  // Reuse Combined's planner and safeguards with the two VU丙 changes.
+  if (level === 17) return G.timing({...v, eightCard:true}, events, 16);
   if (level >= 14 && level <= 16) {
     lowPolicy ??= (typeof module !== "undefined" ? require("./research/low/strategy") : makeLow)(G);
     const base = G.timing(v, events, 11);
@@ -819,9 +821,12 @@ G.timing = (v, events, level = 4) => {
   if (d.delta == null || level === 4) return d;
   if (level >= 10 && level <= 13) {
     const id = ["15/0","15/10","15/-10","last"][level-10];
-    const {use,threat,exit} = dynamicTiming().choose(v,d,id);
+    // Only adjust bomb vs pass. Immediate threats and exit plays still override.
+    const margin = v.eightCard ? (v.counts[v.top.seat] > 8 ? -0.28 : 0.15) : 0;
+    const decision = margin ? {...d, delta:d.delta + margin} : d;
+    const {use,threat,exit} = dynamicTiming().choose(v,decision,id);
     const choice = use === !!d.a.b ? d : { ...d, a:d.alt, alt:d.a, changed:!d.changed };
-    return {...choice, style:level, threat, exit};
+    return {...choice, style:v.eightCard ? 17 : level, threat, exit};
   }
   const threshold = [ -Infinity, 0.15, 0.27, 0.45, Infinity ][level - 5];
   if (threshold === undefined) throw Error("Unknown timing strategy");
