@@ -1,0 +1,14 @@
+#!/bin/bash
+set -eu
+out=${OUT:-/tmp}
+mkdir -p "$out"
+set -f
+for mode in $3; do
+  for shard in 0 1; do
+    node research/tempo/league.js "$mode" "$1" "$2" "$shard" > "$out/$1-$mode-$shard" &
+    ids[$shard]=$!
+  done
+  wait "${ids[0]}"
+  wait "${ids[1]}"
+  awk -v n="$2" -v mode="$mode" '{x[$2]++;w+=$2}END{if(NR!=n)exit 1; print mode,NR,w/(2*NR),x[2]+0,x[0]+0}' "$out/$1-$mode-0" "$out/$1-$mode-1"
+done
