@@ -1243,7 +1243,7 @@ body[data-skin="premium"] .playing .felt:before {
     padding: 4px 6px;
   }
 }
-</style><body><main></main><dialog></dialog><div role="status" id="toast"></div><script>const gameVersion="1.2.0";
+</style><body><main></main><dialog></dialog><div role="status" id="toast"></div><script>const gameVersion="1.3.0";
 const rules=["\n<h3>2.1 Deal and rank</h3><br><br>Two decks including jokers give 108 cards, 27 each, no bottom. Play counterclockwise. Randomize the opening leader. Both teams start at 2. Later deals use the updated level of the previous first finisher’s team. Rank high to low is big joker, small joker, level, then ace through 2 skipping the level. Suits are equal. The two hearts of the level rank may play naturally or represent any non-joker card, including in straight flushes and bombs. Sequences use natural rank order including the level. Ace can be low or high without wrapping.<br><br><h3>2.2 Plays and comparisons</h3><br><br>- Singles, pairs, triples, a triple plus a pair of another rank, five-card straights, three consecutive pairs and two consecutive triples. Ordinary plays beat only the same type. Compare triples in full houses and highest ranks in sequences. Jokers can play singly or as identical pairs and cannot join sequences.\n- Bombs ascend from four of a kind to five of a kind, five-card straight flush, six or more of a kind by length, then all four jokers. Bombs beat all ordinary plays. Compare equal-length rank bombs by rank and straight flushes by highest card. Ties cannot beat. Wild and natural combinations compare equally.<br><br><h3>2.3 Control, partner lead and advancement</h3><br><br>The leader must play. Others may beat or pass. Passing does not prevent a later response. Once every remaining player other than the last successful player passes in succession, that player leads again. If they went out unbeaten, their partner leads (接风). If both are out, the deal has ended.<br><br>Rank players by finishing order. Third place determines last place. Teammates finishing first and second earn a double victory. The first finisher’s team advances 3, 2 or 1 levels when the partner finishes second, third or last respectively. Cap at ace.<br><br><h3>Three attempts at ace</h3><br><br>Mark a team A1 when it reaches ace. A1, A2 and A3 indicate the first, second and third attempts. Ace remains the level rank and both aces of hearts are wild throughout. The deal that earns ace does not count as an attempt.<br><br>Count an attempt only when the deal is played at that team’s own ace level. Finishing first with the partner second or third wins the match immediately, including on A3. Every other result is a failure, including first and last. On failure follow A1 → A2 → A3 → 2 instead of applying ordinary advancement to that team. The third failure sends the team back to 2 and clears its counter. Reaching ace again starts at A1.<br><br>Track the teams independently. The next deal uses the first finisher’s team level after settlement. For example, if our team fails at A1 and a rival finishes first, we retain A2 while the rivals play their level. Even a deal at their ace costs us no attempts. Once we regain first place, our next deal is at A2.<br><br>Show both teams’ levels and identify whose level is active. Explain success, failure or reset at settlement. Preserve both counters across saves, resume, export and replay.<br><br><h3>2.4 Tribute and return </h3><br><br>No opening tribute. Later, last pays first. After a double victory both losing players pay. The higher tribute goes to first and the other to second. Break ties by proximity counterclockwise from first. Give the highest card excluding wild hearts. Return a non-level card of natural rank 2 through 10, otherwise the lowest non-joker, otherwise the lowest card. Exchanges are public.<br><br>If the sole payer holds both big jokers or the two payers hold both between them, cancel the exchange and let the previous first finisher lead. Otherwise the player paying first place leads.\n","\n<h3>2.1 发牌与点数</h3><br><br>两副含王共 108 张，每人 27 张，无底牌。逆时针行动，首局随机首出。双方从 2 开始，之后打上局头游方的新级别。单张从大到小为大王、小王、级牌、A 至 2（跳过级牌）。花色不分大小。两张红桃级牌是逢人配，可按本牌使用或代替任意非王牌，包括同花顺和炸弹中的牌。顺子类按自然点数排列，级牌归位，A 可作 1 或最高，不可跨端。<br><br><h3>2.2 牌型与比较</h3><br><br>- 单张、对子、三张、三带二（另一点数的对子）、五张顺子、三连对、两连三张（钢板）。普通牌须同型才能压，三带二比三张，连续牌型比最高点。王可单出或同色王成对，不参加连续牌型。\n- 炸弹从小到大依次为四张同点、五张同点、五张同花顺、六张及以上同点（张数多者大）、四王。炸弹压所有普通牌。同张数同点炸弹比点数，同花顺比最高点，平手不能压。逢人配组成的牌与天然牌同等比较。<br><br><h3>2.3 牌权、接风与升级</h3><br><br>领出不可过。其余玩家可压或过，过后轮到自己仍可再压。当最后出牌者之外所有仍有手牌的人连续过牌，该玩家重新领出。若其已出完且无人压住，搭档接风。搭档也已出完则本局已结束。<br><br>按出完顺序排名，第三人出完即确定末游。若前两名同队，记双下。头游方按搭档第二、第三、第四分别升 3、2、1 级，最高到 A。<br><br><h3>打 A 与退回 2</h3><br><br>首次升到 A 时标为 A1。A1、A2、A3 分别代表第一、第二、第三次打 A，级牌均为 A，逢人配均为红桃 A。升到 A 的那一局不计为尝试。<br><br>只有本局打本队的 A 时才计一次。若本队取得头游且搭档为二游或三游，立即通关，第三次也一样。其余结果均为失败，包括本队拿头游但搭档垫底。失败时按 A1 → A2 → A3 → 2 处理，取代本队当局的常规升级。第三次失败称为“退回 2”，清空次数，下次升到 A 从 A1 重新开始。<br><br>双方独立计次。下一局打头游方结算后的级别。例如我方打 A1 失败，对方拿到头游，我方保留 A2。对方打自己的级别时，即使也打 A，我方也不消耗次数。等我方重新取得头游，下一局才打我方的 A2。<br><br>牌桌上显示双方级别和本局打哪一方的级别。结算说明通关、失败或退级的原因。存档、续玩、导出和复盘均保留双方的尝试次数。<br><br><h3>2.4 进贡与还贡</h3><br><br>首局无贡。之后末游向头游进贡。双下时两名落败者各进一张，较大者给头游，另一张给二游。同大时从头游逆时针数先遇到的进贡者给头游。进贡须给最大非逢人配，受贡者还一张自然点数为 2 至 10 的非级牌，若没有则还最小非王牌，仍没有则还最小牌。交换公开。<br><br>单贡者持两张大王，或双贡方合计持两张大王时抗贡，免交换，头游首出。正常由给头游进贡者首出。\n"];
 function makeInventory(G) {const runs = Array.from({ length: 40 }, (_, i) =>
   Array.from(
@@ -2329,7 +2329,7 @@ const G = (() => {
     if (candidates.length < 2) return base;
     const remaining = plan(v, v.top ? moves(v.hand, v.l) : choices(v));
     function score(a) {
-      return remaining(a) + (a.b ? 1.8 + a.b * 0.04 : a.p * 0.036);
+      return remaining(a) - (v.favorRuns && !v.top && a.t === "run" ? 0.52 : 0) + (a.b ? 1.8 + a.b * 0.04 : a.p * 0.036);
     }
     let best = base.a,
       value = score(best);
@@ -2537,7 +2537,7 @@ const G = (() => {
     const remaining = plan(v, v.top ? G.moves(v.hand, v.l) : G.choices(v));
     function score(a) {
       const t = info(a);
-      const price = remaining(a) + (a.b ? 1.8 + a.b * 0.04 : a.p * 0.036);
+      const price = remaining(a) - (v.favorRuns && !v.top && a.t === "run" ? 0.52 : 0) + (a.b ? 1.8 + a.b * 0.04 : a.p * 0.036);
       const scarcity =
         a.cards.some((c) => G.wild(c, v.l)) && !m.wilds ? weights.wild : 0;
       return (
@@ -2682,6 +2682,13 @@ function intactBomb(v, d) {
   return {a: full, reason: "intactBomb", alt: a, other: "splitBomb"};
 }
 G.timing = (v, events, level = 4) => {
+  if (level === 18) {
+    const base = G.timing({...v, favorRuns:true}, events, 17);
+    if (v.phase !== "play") return base;
+    const sample = typeof module === "undefined" ? searchSample : require("./research/initiative/sample");
+    const duel = typeof module === "undefined" ? searchDuel : require("./research/initiative/duel");
+    return duel(v, sample(v, base, events, "Mteamfit"));
+  }
   // Reuse Combined's planner and safeguards with the two VU丙 changes.
   if (level === 17) return G.timing({...v, eightCard:true}, events, 16);
   if (level >= 14 && level <= 16) {
@@ -2760,6 +2767,221 @@ function organizeHand(G, hand, level, pins = []) {
 }
 if (typeof module !== "undefined") module.exports = organizeHand;
 
+const searchBelief = ((I)=>{// Rank possible hands by how well the reference policy predicts public moves.
+
+return function fit(v, events, hands) {
+  const history = events.slice(),
+    played = v.played.slice(),
+    counts = v.counts.slice(),
+    finish = v.finish.slice();
+  const cards = hands.slice(),
+    seen = [0, 0, 0, 0];
+  let score = 0;
+  for (let i = events.length - 1; i >= Math.max(0, events.length - 14); i--) {
+    const { seat, phase, top, a } = history.pop();
+    if (phase !== "play") break;
+    if (a.cards.length) {
+      if (!counts[seat]) finish.pop();
+      counts[seat] += a.cards.length;
+      played.length -= a.cards.length;
+      cards[seat] = G.sorted([...cards[seat], ...a.cards], v.l);
+    }
+    if (
+      seat === v.turn ||
+      seen[seat] >= 2 ||
+      (top?.seat === (seat + 2) % 4 && !a.cards.length)
+    )
+      continue;
+    const before = {
+      ...v,
+      played,
+      counts,
+      finish,
+      hand: cards[seat],
+      turn: seat,
+      top,
+    };
+    if (G.choices(before).length < 2) {
+      if (!a.cards.length && top) score += 1;
+      continue;
+    }
+    seen[seat]++;
+    const guess = G.timing(before, history, 17).a;
+    if (a.t === guess.t && a.r === guess.r && a.b === guess.b) score += 2;
+    else if (!a.cards.length || !guess.cards.length) score -= 2;
+    else if (a.t !== guess.t) score -= 1;
+  }
+  return score;
+};
+})(makeInference(G));
+const searchSample = ((I)=>{
+const deck = Array.from({ length: 108 }, (_, i) => i);
+function evaluate(v, events, passes, hands, a) {
+  const g = {
+    ...v,
+    events: events.slice(),
+    passes,
+    hands: hands.slice(),
+    finish: v.finish.slice(),
+    history: [],
+    bots: [17, 17, 17, 17],
+  };
+  G.act(g, a);
+  while (g.phase !== "end") G.step(g);
+  return (g.result.side === v.turn % 2 ? 1 : -1) * (5 - g.result.place);
+}
+return function sample(v, d, raw, id) {
+  const { hand: h, played, counts, turn, top, l } = v;
+  if (
+    v.phase !== "play" ||
+    d.a.cards.length === h.length ||
+    v.finish.length === 2 ||
+    h.length > (id.includes("wide") ? 9 : 7) ||
+    played.length < (id.includes("wide") ? 77 : 84)
+  )
+    return d;
+  if (id.includes("ally") && top && top.seat !== (turn + 2) % 4) return d;
+  if ((id.includes("lead") && top) || (id.includes("follow") && !top)) return d;
+  const choices = G.choices(v);
+  if (choices.length < 2) return d;
+  if (top && top.seat === (turn + 2) % 4 && !id.includes("team")) return d;
+  const candidates = [d.a],
+    seen = new Set();
+  const key = (a) => [a.t, a.p, a.b, a.extra, ...a.cards.map(G.rank)].join();
+  seen.add(key(d.a));
+  for (const a of choices.sort(
+    (a, b) => b.cards.length - a.cards.length || a.p - b.p,
+  )) {
+    if (!seen.has(key(a))) {
+      candidates.push(a);
+      seen.add(key(a));
+    }
+    if (candidates.length === 4) break;
+  }
+  if (candidates.length < 2) return d;
+  const events = raw.map(({ seat, phase, a, top, to }) => ({
+    seat,
+    phase,
+    a,
+    top,
+    to,
+  }));
+  let passes = 0;
+  if (top)
+    for (let i = events.length - 1; i >= 0 && events[i].a.t === "pass"; i--)
+      passes++;
+  const known = new Set([...h, ...played]),
+    pool = deck.filter((c) => !known.has(c));
+  const rng = I.stream(6407 + turn * 115 + played.length * 131);
+  const scores = candidates.map(() => 0),
+    n = id.includes("deep") ? 8 : 3;
+  const samples = [],
+    guided = id.includes("fit");
+  for (let k = 0; k < (guided ? 10 : n); k++) {
+    const left = pool.slice(),
+      hands = counts.map((m, s) => (s === turn ? h : []));
+    // Reserve publicly transferred cards until that face was played.
+    const fixed = G.learned.visible(events, l);
+    const held = [[], [], [], []];
+    for (const { seat, to, cards } of fixed)
+      for (const f of cards) {
+        const j = held[seat].indexOf(f);
+        if (j >= 0) held[seat].splice(j, 1);
+        if (to != null) held[to].push(f);
+      }
+    for (let s = 0; s < 4; s++)
+      if (s !== turn)
+        for (const f of held[s]) {
+          const j = left.findIndex((c) => c % 54 === f);
+          if (j >= 0) hands[s].push(left.splice(j, 1)[0]);
+        }
+    for (let s = 0; s < 4; s++)
+      if (s !== turn) {
+        while (hands[s].length < counts[s])
+          hands[s].push(left.splice(Math.floor(rng() * left.length), 1)[0]);
+        hands[s] = G.sorted(hands[s], l);
+      }
+    samples.push({
+      hands,
+      weight: guided ? searchBelief(v, events, hands) : 0,
+    });
+  }
+  for (const { hands } of samples
+    .sort((a, b) => b.weight - a.weight)
+    .slice(0, n)) {
+    for (let i = 0; i < candidates.length; i++)
+      scores[i] += evaluate(v, events, passes, hands, candidates[i]);
+  }
+  const best = scores.indexOf(Math.max(...scores));
+  return scores[best] > scores[0] + (id.includes("strict") ? 1 : 0)
+    ? { a: candidates[best], reason: id }
+    : d;
+};
+})(makeInference(G));
+const searchDuel = ((I)=>{// Search only after both other hands are empty. Reconstruct the remaining
+// opponent from the deck minus our cards and the public discard pile.
+
+const deck = Array.from({ length: 108 }, (_, i) => i);
+return function duel(v, d) {
+  if (v.finish.length !== 2 || (v.top && v.counts[v.top.seat] === 0)) return d;
+  const known = new Set([...v.played, ...v.hand]),
+    opp = deck.filter((c) => !known.has(c));
+  if (v.hand.length + opp.length > 21) return d;
+  const l = v.l,
+    cache = new Map(),
+    moves = new Map();
+  let budget = 1200;
+  function plays(hand) {
+    const key = hand.join();
+    if (!moves.has(key)) {
+      const a = G.moves(hand, l).sort(
+        (a, b) => b.cards.length - a.cards.length || b.b - a.b || a.p - b.p,
+      );
+      moves.set(key, a);
+    }
+    return moves.get(key);
+  }
+  function wins(hand, other, top) {
+    const key =
+      hand.join() +
+      ";" +
+      other.join() +
+      ";" +
+      (top ? [top.t, top.p, top.b].join() : "");
+    if (cache.has(key)) return cache.get(key);
+    if (--budget < 0) throw null;
+    const list = plays(hand);
+    let win = false;
+    for (const a of list) {
+      if (
+        G.beats(a, top) &&
+        (a.cards.length === hand.length ||
+          !wins(
+            other,
+            hand.filter((c) => !a.cards.includes(c)),
+            a,
+          ))
+      ) {
+        win = true;
+        break;
+      }
+    }
+    if (!win && top) win = !wins(other, hand, null);
+    cache.set(key, win);
+    return win;
+  }
+  try {
+    for (const a of [d.a, ...G.choices(v)]) {
+      const left = v.hand.filter((c) => !a.cards.includes(c));
+      if (!left.length || !wins(opp, left, a.cards.length ? a : null))
+        return a === d.a ? d : { a, reason: "duel" };
+    }
+  } catch (e) {
+    if (e !== null) throw e;
+  }
+  return d;
+};
+})(makeInference(G));
 const $ = (s) => document.querySelector(s),
   app = $("main"),
   modal = $("dialog");
@@ -2794,7 +3016,7 @@ let zh = read("zh") ?? true,
   fast = false;
 const t = (en, cn) => (zh ? cn : en),
   rand = () => String(Math.floor(1e6 + Math.random() * 9e6));
-let draft = { seed: rand(), bots: [17, 17, 17, 17] };
+let draft = { seed: rand(), bots: [18, 18, 18, 18] };
 const player = (i) =>
   t(["You", "Rui", "Lin", "Mei"][i], ["你", "阿瑞", "小林", "阿梅"][i]);
 const team = (i) => (i ? t("Rivals", "对方") : t("Us", "我方"));
@@ -2905,6 +3127,8 @@ const explain = (k) =>
       "A rival has at most two cards left. Contest control, especially on A3.",
       "有对手只剩一两张牌，优先争夺牌权，A3 时更重视牌力。",
     ),
+    Mteamfit: t("This move gave our team a better average finish across three possible deals chosen from recent public plays.", "根据近期公开出牌推测了三种可能的手牌分布，模拟结果显示这手牌能让本方平均成绩更好。"),
+    duel: t("From the cards played, I can work out the last opponent’s hand. This move has a winning continuation against the replies I checked.", "根据已出的牌可以推算最后一位对手的手牌。对于推演过的应对方式，这手牌都有获胜路线。"),
     feed: t(
       "Lead the same number as your partner holds. They might be able to finish.",
       "出牌张数与搭档余牌数相同，搭档可能借机走完。",
@@ -3339,8 +3563,8 @@ function head() {
 }
 const difficulty = (i) =>
   t(
-    ["Legacy easy", "Legacy medium", "Easy", "Forecast", "Medium", "Always bomb", "Selective +0.15", "Balanced +0.27", "Patient +0.45", "Always pass", "Stage only", "Spend surplus", "Protect surplus", "Last resort", "Low straights", "Low singles", "Hard (1.1)", "Hard"][i],
-    ["旧版简单", "旧版中等", "简单", "预测", "中等", "逢机必炸", "择机 +0.15", "均衡 +0.27", "谨慎 +0.45", "逢机必过", "按阶段", "多炸多用", "多炸少用", "最后关头", "小牌顺子", "先走小单", "困难 (1.1)", "困难"][i],
+    ["Legacy easy", "Legacy medium", "Easy", "Forecast", "Medium", "Always bomb", "Selective +0.15", "Balanced +0.27", "Patient +0.45", "Always pass", "Stage only", "Spend surplus", "Protect surplus", "Last resort", "Low straights", "Low singles", "Hard (1.1)", "Hard (1.2)", "Hard"][i],
+    ["旧版简单", "旧版中等", "简单", "预测", "中等", "逢机必炸", "择机 +0.15", "均衡 +0.27", "谨慎 +0.45", "逢机必过", "按阶段", "多炸多用", "多炸少用", "最后关头", "小牌顺子", "先走小单", "困难 (1.1)", "困难 (1.2)", "困难"][i],
   );
 function home() {
   return (
@@ -3377,7 +3601,7 @@ function home() {
           '</small></b><select data-bot="' +
           i +
           '">' +
-          [2, 4, 17]
+          [2, 4, 18]
             .map(
               (d) =>
                 '<option value="' +
@@ -3853,7 +4077,7 @@ function historyBox() {
 }
 const moveText = (a) => "<b>" + desc(a) + "</b>　" + names(a.cards);
 function advise(v, events) {
-  const d = G.timing(v, events, 17);
+  const d = G.timing(v, events, 18);
   if (v.phase !== "play" || v.played.length < 60 || d.forecast) return d;
   // Show forecasts on request even when the planner kept its usual move.
   return {...d, forecast:G.learned.predict(v,G.learned.visible(events,v.l))};
