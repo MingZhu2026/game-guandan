@@ -1,18 +1,18 @@
 {
   "name": "Guandan",
-  "version": "1.3.0",
-  "strategyCommit": "2f8b9ca32d715396fb79b4c546b92a40866e9416",
-  "researchRecord": "59e5a8433b0b6bfdaacf3538fcef899f02cf99b8",
+  "version": "1.4.0",
+  "strategyCommit": "187e194e21d0a91e62af8d6d18a261b00860216e",
+  "researchRecord": "05ad05f480f94e2be4309c7901e2d9b30ac12263",
   "run": "RUN-0006",
   "factoryCommit": "6e6a8dd5ed4a14572aab4f40d5a1edc5e66eda25",
   "input": "BRIEF.md",
-  "sha256": "db93e3ee0cf6eca9bfa9e1f5afe0526ca66654e5def83366956e38e2f01bd39c",
+  "sha256": "5ad777c7ac5ace2ae9160b81d8d280b8a3386c2e5e840860aa80c89499efc7a0",
   "entry": "index.html",
-  "defaultStrategy": "Initiative",
-  "defaultBot": 18,
+  "defaultStrategy": "Group planning",
+  "defaultBot": 19,
   "difficulty": {
     "easy": 2,
     "medium": 4,
-    "hard": 18
+    "hard": 19
   }
 }
