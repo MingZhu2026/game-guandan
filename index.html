@@ -1243,7 +1243,7 @@ body[data-skin="premium"] .playing .felt:before {
     padding: 4px 6px;
   }
 }
-</style><body><main></main><dialog></dialog><div role="status" id="toast"></div><script>const gameVersion="1.3.0";
+</style><body><main></main><dialog></dialog><div role="status" id="toast"></div><script>const gameVersion="1.4.0";
 const rules=["\n<h3>2.1 Deal and rank</h3><br><br>Two decks including jokers give 108 cards, 27 each, no bottom. Play counterclockwise. Randomize the opening leader. Both teams start at 2. Later deals use the updated level of the previous first finisher’s team. Rank high to low is big joker, small joker, level, then ace through 2 skipping the level. Suits are equal. The two hearts of the level rank may play naturally or represent any non-joker card, including in straight flushes and bombs. Sequences use natural rank order including the level. Ace can be low or high without wrapping.<br><br><h3>2.2 Plays and comparisons</h3><br><br>- Singles, pairs, triples, a triple plus a pair of another rank, five-card straights, three consecutive pairs and two consecutive triples. Ordinary plays beat only the same type. Compare triples in full houses and highest ranks in sequences. Jokers can play singly or as identical pairs and cannot join sequences.\n- Bombs ascend from four of a kind to five of a kind, five-card straight flush, six or more of a kind by length, then all four jokers. Bombs beat all ordinary plays. Compare equal-length rank bombs by rank and straight flushes by highest card. Ties cannot beat. Wild and natural combinations compare equally.<br><br><h3>2.3 Control, partner lead and advancement</h3><br><br>The leader must play. Others may beat or pass. Passing does not prevent a later response. Once every remaining player other than the last successful player passes in succession, that player leads again. If they went out unbeaten, their partner leads (接风). If both are out, the deal has ended.<br><br>Rank players by finishing order. Third place determines last place. Teammates finishing first and second earn a double victory. The first finisher’s team advances 3, 2 or 1 levels when the partner finishes second, third or last respectively. Cap at ace.<br><br><h3>Three attempts at ace</h3><br><br>Mark a team A1 when it reaches ace. A1, A2 and A3 indicate the first, second and third attempts. Ace remains the level rank and both aces of hearts are wild throughout. The deal that earns ace does not count as an attempt.<br><br>Count an attempt only when the deal is played at that team’s own ace level. Finishing first with the partner second or third wins the match immediately, including on A3. Every other result is a failure, including first and last. On failure follow A1 → A2 → A3 → 2 instead of applying ordinary advancement to that team. The third failure sends the team back to 2 and clears its counter. Reaching ace again starts at A1.<br><br>Track the teams independently. The next deal uses the first finisher’s team level after settlement. For example, if our team fails at A1 and a rival finishes first, we retain A2 while the rivals play their level. Even a deal at their ace costs us no attempts. Once we regain first place, our next deal is at A2.<br><br>Show both teams’ levels and identify whose level is active. Explain success, failure or reset at settlement. Preserve both counters across saves, resume, export and replay.<br><br><h3>2.4 Tribute and return </h3><br><br>No opening tribute. Later, last pays first. After a double victory both losing players pay. The higher tribute goes to first and the other to second. Break ties by proximity counterclockwise from first. Give the highest card excluding wild hearts. Return a non-level card of natural rank 2 through 10, otherwise the lowest non-joker, otherwise the lowest card. Exchanges are public.<br><br>If the sole payer holds both big jokers or the two payers hold both between them, cancel the exchange and let the previous first finisher lead. Otherwise the player paying first place leads.\n","\n<h3>2.1 发牌与点数</h3><br><br>两副含王共 108 张，每人 27 张，无底牌。逆时针行动，首局随机首出。双方从 2 开始，之后打上局头游方的新级别。单张从大到小为大王、小王、级牌、A 至 2（跳过级牌）。花色不分大小。两张红桃级牌是逢人配，可按本牌使用或代替任意非王牌，包括同花顺和炸弹中的牌。顺子类按自然点数排列，级牌归位，A 可作 1 或最高，不可跨端。<br><br><h3>2.2 牌型与比较</h3><br><br>- 单张、对子、三张、三带二（另一点数的对子）、五张顺子、三连对、两连三张（钢板）。普通牌须同型才能压，三带二比三张，连续牌型比最高点。王可单出或同色王成对，不参加连续牌型。\n- 炸弹从小到大依次为四张同点、五张同点、五张同花顺、六张及以上同点（张数多者大）、四王。炸弹压所有普通牌。同张数同点炸弹比点数，同花顺比最高点，平手不能压。逢人配组成的牌与天然牌同等比较。<br><br><h3>2.3 牌权、接风与升级</h3><br><br>领出不可过。其余玩家可压或过，过后轮到自己仍可再压。当最后出牌者之外所有仍有手牌的人连续过牌，该玩家重新领出。若其已出完且无人压住，搭档接风。搭档也已出完则本局已结束。<br><br>按出完顺序排名，第三人出完即确定末游。若前两名同队，记双下。头游方按搭档第二、第三、第四分别升 3、2、1 级，最高到 A。<br><br><h3>打 A 与退回 2</h3><br><br>首次升到 A 时标为 A1。A1、A2、A3 分别代表第一、第二、第三次打 A，级牌均为 A，逢人配均为红桃 A。升到 A 的那一局不计为尝试。<br><br>只有本局打本队的 A 时才计一次。若本队取得头游且搭档为二游或三游，立即通关，第三次也一样。其余结果均为失败，包括本队拿头游但搭档垫底。失败时按 A1 → A2 → A3 → 2 处理，取代本队当局的常规升级。第三次失败称为“退回 2”，清空次数，下次升到 A 从 A1 重新开始。<br><br>双方独立计次。下一局打头游方结算后的级别。例如我方打 A1 失败，对方拿到头游，我方保留 A2。对方打自己的级别时，即使也打 A，我方也不消耗次数。等我方重新取得头游，下一局才打我方的 A2。<br><br>牌桌上显示双方级别和本局打哪一方的级别。结算说明通关、失败或退级的原因。存档、续玩、导出和复盘均保留双方的尝试次数。<br><br><h3>2.4 进贡与还贡</h3><br><br>首局无贡。之后末游向头游进贡。双下时两名落败者各进一张，较大者给头游，另一张给二游。同大时从头游逆时针数先遇到的进贡者给头游。进贡须给最大非逢人配，受贡者还一张自然点数为 2 至 10 的非级牌，若没有则还最小非王牌，仍没有则还最小牌。交换公开。<br><br>单贡者持两张大王，或双贡方合计持两张大王时抗贡，免交换，头游首出。正常由给头游进贡者首出。\n"];
 function makeInventory(G) {const runs = Array.from({ length: 40 }, (_, i) =>
   Array.from(
@@ -2285,7 +2285,9 @@ const G = (() => {
     const full = (1 << v.hand.length) - 1;
     for (const a of leads) {
       const m = mask(a);
-      groups[31 - Math.clz32(m & -m)].push({ m, value: cost(a) });
+      const penalty = !v.groupPlan ? 0 : a.t === "three" ? 0.164 :
+        (a.t === "pairs" || a.t === "plates") ? 0.225 : 0;
+      groups[31 - Math.clz32(m & -m)].push({ m, value: cost(a) + penalty });
     }
     // Every partition has exactly one group holding its first remaining card.
     // Bound search on dense hands. Singles provide a feasible fallback.
@@ -2682,6 +2684,7 @@ function intactBomb(v, d) {
   return {a: full, reason: "intactBomb", alt: a, other: "splitBomb"};
 }
 G.timing = (v, events, level = 4) => {
+  if (level === 19) return G.timing({...v, groupPlan:true}, events, 18);
   if (level === 18) {
     const base = G.timing({...v, favorRuns:true}, events, 17);
     if (v.phase !== "play") return base;
@@ -3016,7 +3019,7 @@ let zh = read("zh") ?? true,
   fast = false;
 const t = (en, cn) => (zh ? cn : en),
   rand = () => String(Math.floor(1e6 + Math.random() * 9e6));
-let draft = { seed: rand(), bots: [18, 18, 18, 18] };
+let draft = { seed: rand(), bots: [19, 19, 19, 19] };
 const player = (i) =>
   t(["You", "Rui", "Lin", "Mei"][i], ["你", "阿瑞", "小林", "阿梅"][i]);
 const team = (i) => (i ? t("Rivals", "对方") : t("Us", "我方"));
@@ -3563,8 +3566,8 @@ function head() {
 }
 const difficulty = (i) =>
   t(
-    ["Legacy easy", "Legacy medium", "Easy", "Forecast", "Medium", "Always bomb", "Selective +0.15", "Balanced +0.27", "Patient +0.45", "Always pass", "Stage only", "Spend surplus", "Protect surplus", "Last resort", "Low straights", "Low singles", "Hard (1.1)", "Hard (1.2)", "Hard"][i],
-    ["旧版简单", "旧版中等", "简单", "预测", "中等", "逢机必炸", "择机 +0.15", "均衡 +0.27", "谨慎 +0.45", "逢机必过", "按阶段", "多炸多用", "多炸少用", "最后关头", "小牌顺子", "先走小单", "困难 (1.1)", "困难 (1.2)", "困难"][i],
+    ["Legacy easy", "Legacy medium", "Easy", "Forecast", "Medium", "Always bomb", "Selective +0.15", "Balanced +0.27", "Patient +0.45", "Always pass", "Stage only", "Spend surplus", "Protect surplus", "Last resort", "Low straights", "Low singles", "Hard (1.1)", "Hard (1.2)", "Hard (1.3)", "Hard"][i],
+    ["旧版简单", "旧版中等", "简单", "预测", "中等", "逢机必炸", "择机 +0.15", "均衡 +0.27", "谨慎 +0.45", "逢机必过", "按阶段", "多炸多用", "多炸少用", "最后关头", "小牌顺子", "先走小单", "困难 (1.1)", "困难 (1.2)", "困难 (1.3)", "困难"][i],
   );
 function home() {
   return (
@@ -3601,7 +3604,7 @@ function home() {
           '</small></b><select data-bot="' +
           i +
           '">' +
-          [2, 4, 18]
+          [2, 4, 19]
             .map(
               (d) =>
                 '<option value="' +
@@ -4077,7 +4080,7 @@ function historyBox() {
 }
 const moveText = (a) => "<b>" + desc(a) + "</b>　" + names(a.cards);
 function advise(v, events) {
-  const d = G.timing(v, events, 18);
+  const d = G.timing(v, events, 19);
   if (v.phase !== "play" || v.played.length < 60 || d.forecast) return d;
   // Show forecasts on request even when the planner kept its usual move.
   return {...d, forecast:G.learned.predict(v,G.learned.visible(events,v.l))};
