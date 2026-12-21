@@ -1,0 +1,1 @@
+for f in data/$1-*-0;do awk -F, '{w+=$4+$6;x[$4+$6]++}END{if(NR)print $2,NR,w/(2*NR),x[2]+0,x[0]+0}' ${f%0}?;done
