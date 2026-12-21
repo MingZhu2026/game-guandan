@@ -454,7 +454,7 @@ const G = (() => {
     if (candidates.length < 2) return base;
     const remaining = plan(v, v.top ? moves(v.hand, v.l) : choices(v));
     function score(a) {
-      return remaining(a) + (a.b ? 1.8 + a.b * 0.04 : a.p * 0.036);
+      return remaining(a) - (v.favorRuns && !v.top && a.t === "run" ? 0.52 : 0) + (a.b ? 1.8 + a.b * 0.04 : a.p * 0.036);
     }
     let best = base.a,
       value = score(best);
@@ -662,7 +662,7 @@ const G = (() => {
     const remaining = plan(v, v.top ? G.moves(v.hand, v.l) : G.choices(v));
     function score(a) {
       const t = info(a);
-      const price = remaining(a) + (a.b ? 1.8 + a.b * 0.04 : a.p * 0.036);
+      const price = remaining(a) - (v.favorRuns && !v.top && a.t === "run" ? 0.52 : 0) + (a.b ? 1.8 + a.b * 0.04 : a.p * 0.036);
       const scarcity =
         a.cards.some((c) => G.wild(c, v.l)) && !m.wilds ? weights.wild : 0;
       return (
@@ -807,6 +807,13 @@ function intactBomb(v, d) {
   return {a: full, reason: "intactBomb", alt: a, other: "splitBomb"};
 }
 G.timing = (v, events, level = 4) => {
+  if (level === 18) {
+    const base = G.timing({...v, favorRuns:true}, events, 17);
+    if (v.phase !== "play") return base;
+    const sample = typeof module === "undefined" ? searchSample : require("./research/initiative/sample");
+    const duel = typeof module === "undefined" ? searchDuel : require("./research/initiative/duel");
+    return duel(v, sample(v, base, events, "Mteamfit"));
+  }
   // Reuse Combined's planner and safeguards with the two VU丙 changes.
   if (level === 17) return G.timing({...v, eightCard:true}, events, 16);
   if (level >= 14 && level <= 16) {

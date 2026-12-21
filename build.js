@@ -31,6 +31,13 @@ return inventory; }`,
 ${inference}
 }`,
   ...["models.js", "sampling.js", "learned.js", "research/low/strategy.js", "engine.js", "organizer.js"].map(read),
+  ...["belief","sample","duel"].map(name => {
+    const body = read("research/initiative/"+name+".js")
+      .replace(/const G = require[^;]+;/, "")
+      .replace("module.exports =", "return")
+      .replace('require("./belief")', "searchBelief");
+    return `const search${name[0].toUpperCase()+name.slice(1)} = ((I)=>{${body}})(makeInference(G));`;
+  }),
 ].join("\n");
 fs.writeFileSync(
   "index.html",

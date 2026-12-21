@@ -2,7 +2,7 @@ const fs = require("fs"),
   { createRequire } = require("module");
 module.exports = (id) => {
   const file = require.resolve("../../engine");
-  let code = fs.readFileSync(file, "utf8");
+  let code = fs.readFileSync(require.resolve("./v120.txt"), "utf8");
   if (
     require("crypto").createHash("sha256").update(code).digest("hex") !==
     "48102a548563a53e4a238229947ad600f0a192f699b7155bac0619cc6a14660d"
