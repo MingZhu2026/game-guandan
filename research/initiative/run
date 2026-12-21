@@ -1,0 +1,7 @@
+set -eu
+mkdir -p data
+for m in $3;do
+ for i in 0 1;do node league.js "$m" "$1" "$2" "$i" >data/$1-$m-$i & ids[$i]=$!;done
+ wait "${ids[0]}";wait "${ids[1]}"
+ awk -F, -v n="$2" '{w+=$4+$6;x[$4+$6]++}END{if(NR!=n)exit 1;print $2,NR,w/(2*n),x[2]+0,x[0]+0}' data/$1-$m-?
+done
