@@ -1,0 +1,35 @@
+# Guandan strategy research after v1.3.0
+
+## Confirmed result
+
+**Sextra** won 458 of 800 matches against v1.3.0 Hard on 400 fresh paired seeds. It swept 104, split 250 and lost both matches on 46. Its 57.25% match rate and 69.33% decisive share clear the point targets. The approximate match interval is 54.33% to 60.17%. The sign test against parity remains significant after Holm correction across seven checks (adjusted p = 0.0000173). This interval does not establish that the true rate exceeds 55%.
+
+The winning policy adds 0.164 to the cost of each remaining triple and 0.225 to each remaining three-pair sequence or two-triple sequence. It applies no adjustment to bombs, full houses, ordinary pairs or straights. Keeping those groups for later becomes less appealing. It can favor playing them sooner or reorganizing the hand. It leaves the other planning rules and the public-information search in place. No additional trained model is needed at play time.
+
+The search stopped after verify7. The live game remains v1.3.0. Human play and mixed teams have not been evaluated. Run `bash run verify7 400 Sextra` in this directory. Results and raw paired outcomes are in [results.md](results.md) and [evidence.csv](evidence.csv).
+
+Reference game 80fa05e, Hard ID 18. The harness installs ID 19 for challenger decisions only. It never modifies the released game, deck or rules. All four seats play the same version of Guandan. On each seed the challenger takes seats 0 and 2 then 1 and 3 in two complete matches, including tribute, promotions and ace retries.
+
+## Evaluation
+
+Screening sets share seeds within a stage. Each verify stage has a new seed prefix. The seed format is foresight-SET-INDEX. A decisive seed is one where the same policy wins both matches. Split seeds contribute one win each. The breakthrough requirement is at least 55% match wins and at least 65% of decisive seeds in confirmation, with an exact two-sided sign test significant at 5% after Holm adjustment across confirmations. The thresholds are point estimates. Approximate confidence intervals use independent seed pairs.
+
+From this directory use Node 24 and Python 3. For example, run `bash run verify1 400 forcehigh` for a fresh evaluation of the high-bomb candidate. Use `python3 report.py` to summarize archived evidence in a clean checkout. If data shards exist the reporter instead summarizes those files. Each CSV row holds set, policy, seed index, win flag and deal count as even team, win flag and deal count as odd team.
+
+## Experiments
+
+Stock and economy change the margin in optional bomb decisions. Immediate exits and urgent threats take precedence. Price reduces spending as bomb length grows. Big protects five-card and larger bombs. Save protects the final available bomb. Spend favors using surplus. Attack and slow change timing by own hand size. Tight and block use the rival's count. Reserve and rare combine different price and scarcity offsets. High protects bombs of power 13 or higher. Modest spends cheap four-card bombs more readily. Last saves the last bomb on long hands. Share considers the partner's size, weak compares hand sizes and side conditions on seat order.
+
+The value experiment scores a move by predicting signed team level gain from the resulting hand, move and public counts. Generate opening deals across levels using `node value.js 0 >/tmp/v13train0` and `node value.js 1 >/tmp/v13train1`. Fit with `OMP_NUM_THREADS=1 python3 train.py` using NumPy and scikit-learn. The included trees omit the constant offset, which cancels during comparison. Training uses 54,007 positions on 1,500 seeds. Another 10,773 positions on 300 held-out seeds gave R² of 0.191. This is an observational model. Its score alone cannot establish that substituting a different move would improve results. Vlead, Vreply, Vone and Vall test displacing the original non-bomb action above a threshold in hundredths of a level.
+
+Opening variants O adjust the planner cost of a remaining combination. Olevel subtracts 0.38 for a nonbomb with level strength. Ostraight adds 0.28 to a remaining straight. See opening.js for all weights. Verify1 and verify2 check forcehigh and Olevel respectively.
+
+Scope and onset run the public-information sampler earlier, when 40 or fewer cards remain and the normal 24-card, seven-card-hand window does not apply. Rush limits own hand to six, short to eight and other variants to eleven. Lead and follow separate types of turns. Strict raises the improvement threshold and deep simulates eight samples. Safe leaves passes unchanged and bomb targets bomb-versus-pass choices. Score and payoff test alternate objectives in the original search window. Ace emphasizes immediate match wins, race prioritizes first place, double emphasizes sweeps, duo penalizes a last-place teammate and pace rewards going out earlier. Two inactive harness runs were discarded and replaced by corrected score runs.
+
+Evolution screens 15 simultaneous adjustments to the decomposition costs for bomb size, combination type, rank bands and wild substitutions. Run python3 evolve.py to regenerate the four generations. The top two candidate vectors seed the next stage with additional random mutations. Every generation uses new seeds. Each paired deal spans one level and the level rotates from two through ace. Scores are sums of signed level gains across both sides. They cannot be compared directly to match win rates. E30 and E31 denote the two finalists from generation three.
+
+E20 denotes the top plan from the third generation (index two). The full-match evolution pilot tests that plan and the two fourth-generation finalists. Verify3 is E20. Stacking combines E20 with one optional bomb adjustment at a time. Verify4 is E20high, which reduces the bomb score by 0.16 at power 13 or higher. Verify5 is E20save, which reduces the bomb score by 0.18 when exactly one independent bomb remains. Both preserve the mandatory threat and immediate exit responses.
+
+The adjustments in gen2.json are relative to the original planner costs. The first two entries apply to four-card bombs and all stronger bombs. Entries 2–7 cover singles, pairs, triples, full houses, straights and remaining combination types. Entries 8–13 cover joker power, level power, ace, king, ten through queen and below ten. Entry 14 adjusts combinations with substitutions. The same card power can mean different face ranks at different levels. All non-bomb adjustments are additive. The cost is evaluated on combinations in the remaining hand. A lower cost therefore encourages retaining a combination.
+
+Split and shape examine subsets of E20. The active indices are listed in isolate.js and shape.js. Here "shape" means the combination type in the remaining-hand planner. Verify6 checks Sgroup, which adjusts pairs, triples, full houses, straights and other consecutive groups. Verify7 checks Sextra, which uses only the adjustments for triples and consecutive pairs or triples. A positive adjustment makes an otherwise comparable residual hand more expensive. It does not force the player to lead a particular type.
