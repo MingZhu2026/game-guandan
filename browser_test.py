@@ -13,13 +13,13 @@ with sync_playwright() as p:
   def click(id):page.locator('[data-act="'+id+'"]').first.click()
   if width>500:click('lang')
   page.screenshot(path=f'/tmp/gdh{width}.png',full_page=True)
-  assert page.locator('select[data-bot]').evaluate_all('els => els.map(e=>e.value)')==['18']*3
+  assert page.locator('select[data-bot]').evaluate_all('els => els.map(e=>e.value)')==['19']*3
   labels = ['Easy','Medium','Hard'] if width>500 else ['简单','中等','困难']
   for seat in ['1','2','3']:
    assert page.locator(f'select[data-bot="{seat}"] option').all_text_contents()==labels
   page.fill('#seed','1000089')
   click('start')
-  assert page.evaluate('g.bots')==[18,18,18,18]
+  assert page.evaluate('g.bots')==[19,19,19,19]
   for card in [93,46,100,44,59]:page.locator(f'[data-act=c{card}]').click(position=dict(x=10,y=12))
   click('play')
   assert page.locator('dialog [data-act^="as"]').count()==2
@@ -43,7 +43,7 @@ with sync_playwright() as p:
   click('select')
   page.reload()
   click('resume')
-  assert page.evaluate('g.bots')==[18,2,4,18]
+  assert page.evaluate('g.bots')==[19,2,4,19]
   assert page.evaluate("g.seed==='7324140'")
   for j in range(120):
    page.wait_for_function("myTurn()||(!settling&&g.phase==='end')")

@@ -4,7 +4,7 @@ const G = require("../../engine"),
   file = require.resolve("../../engine"),
   { createRequire } = require("module");
 const code = fs
-  .readFileSync(file, "utf8")
+  .readFileSync(require.resolve("./v130.txt"), "utf8")
   .replace("value: cost(a)", "value: cost(a)+adjust(a)")
   .replaceAll("remaining(a) +", "remaining(a) +");
 const mod = {};

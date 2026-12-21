@@ -410,7 +410,9 @@ const G = (() => {
     const full = (1 << v.hand.length) - 1;
     for (const a of leads) {
       const m = mask(a);
-      groups[31 - Math.clz32(m & -m)].push({ m, value: cost(a) });
+      const penalty = !v.groupPlan ? 0 : a.t === "three" ? 0.164 :
+        (a.t === "pairs" || a.t === "plates") ? 0.225 : 0;
+      groups[31 - Math.clz32(m & -m)].push({ m, value: cost(a) + penalty });
     }
     // Every partition has exactly one group holding its first remaining card.
     // Bound search on dense hands. Singles provide a feasible fallback.
@@ -807,6 +809,7 @@ function intactBomb(v, d) {
   return {a: full, reason: "intactBomb", alt: a, other: "splitBomb"};
 }
 G.timing = (v, events, level = 4) => {
+  if (level === 19) return G.timing({...v, groupPlan:true}, events, 18);
   if (level === 18) {
     const base = G.timing({...v, favorRuns:true}, events, 17);
     if (v.phase !== "play") return base;
