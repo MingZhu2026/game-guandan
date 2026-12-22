@@ -45,3 +45,6 @@ fs.writeFileSync(
   "index.html",
   `<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>掼蛋 · Guandan</title><style>${read("style.css")}</style><body><main></main><dialog></dialog><div role="status" id="toast"></div><script>const gameVersion=${JSON.stringify(JSON.parse(read("manifest.json")).version)};\nconst rules=${JSON.stringify(rules)};\n${runtime}\n${read("ui.js")}</script></body></html>`,
 );
+const manifest = JSON.parse(read("manifest.json"));
+manifest.sha256 = require("node:crypto").createHash("sha256").update(fs.readFileSync("index.html")).digest("hex");
+fs.writeFileSync("manifest.json", JSON.stringify(manifest, null, 2) + "\n");
