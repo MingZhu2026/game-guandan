@@ -1,18 +1,18 @@
 {
   "name": "Guandan",
-  "version": "1.4.0",
-  "strategyCommit": "187e194e21d0a91e62af8d6d18a261b00860216e",
-  "researchRecord": "05ad05f480f94e2be4309c7901e2d9b30ac12263",
+  "version": "1.5.0",
+  "strategyCommit": "093b72abcf2a89140159baa794cb1ebb93470f0a",
+  "researchRecord": "58158ccad6ee612e979bff465862f4f0039f2251",
   "run": "RUN-0006",
   "factoryCommit": "6e6a8dd5ed4a14572aab4f40d5a1edc5e66eda25",
   "input": "BRIEF.md",
   "sha256": "5ad777c7ac5ace2ae9160b81d8d280b8a3386c2e5e840860aa80c89499efc7a0",
   "entry": "index.html",
-  "defaultStrategy": "Group planning",
-  "defaultBot": 19,
+  "defaultStrategy": "Lead agreement",
+  "defaultBot": 20,
   "difficulty": {
     "easy": 2,
     "medium": 4,
-    "hard": 19
+    "hard": 20
   }
 }
