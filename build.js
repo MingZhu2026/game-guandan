@@ -20,6 +20,8 @@ const timing = read("research/4f/timing.cjs")
 const inventory = read("research/4f2b/inventory.cjs").split("module.exports")[0]
   .replace(/const G\s*=\s*require\([^)]*\);?/, "");
 const runtime = [
+  read("agreement.js"),
+  `const contextModel=${read("research/coordination/context.json")}, pooledModel=${read("research/coordination/pooled.json")};`,
   `function makeInventory(G) {${inventory.trim()}
 return inventory; }`,
   read("research/4f2b/dynamic.js"),

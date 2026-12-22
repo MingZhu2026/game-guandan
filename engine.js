@@ -776,6 +776,7 @@ const G = (() => {
     next,
     simulate,
     exchange,
+    makeLeadPolicy: factory => factory(G,plan),
     exchangeCards,
     beats,
   };
@@ -786,6 +787,7 @@ const Learned = typeof module !== 'undefined'
   : makeLearned(G,makeInference(G),sampling,learnedTrees);
 G.learned=Learned;
 
+let agreement;
 let timingModel, dynamic, lowPolicy;
 function dynamicTiming() {
   return dynamic ??= typeof module !== "undefined"
@@ -809,13 +811,21 @@ function intactBomb(v, d) {
   return {a: full, reason: "intactBomb", alt: a, other: "splitBomb"};
 }
 G.timing = (v, events, level = 4) => {
+  if (level === 20) return G.timing({...v, agreedLead:true}, events, 19);
   if (level === 19) return G.timing({...v, groupPlan:true}, events, 18);
   if (level === 18) {
-    const base = G.timing({...v, favorRuns:true}, events, 17);
+    let base = G.timing({...v, favorRuns:true}, events, 17);
     if (v.phase !== "play") return base;
+    if (v.agreedLead && !v.top) {
+      agreement ??= G.makeLeadPolicy((game, plan) => typeof module === "undefined"
+        ? makeAgreement(game, plan, contextModel, pooledModel)
+        : require("./agreement")(game, plan, require("./research/coordination/context.json"), require("./research/coordination/pooled.json")));
+      base = agreement(v, events, base);
+    }
     const sample = typeof module === "undefined" ? searchSample : require("./research/initiative/sample");
     const duel = typeof module === "undefined" ? searchDuel : require("./research/initiative/duel");
-    return duel(v, sample(v, base, events, "Mteamfit"));
+    const searchView = v.agreedLead ? {...v, groupPlan:false, agreedLead:false} : v;
+    return duel(searchView, sample(searchView, base, events, "Mteamfit"));
   }
   // Reuse Combined's planner and safeguards with the two VU丙 changes.
   if (level === 17) return G.timing({...v, eightCard:true}, events, 16);

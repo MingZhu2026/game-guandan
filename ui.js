@@ -32,7 +32,7 @@ let zh = read("zh") ?? true,
   fast = false;
 const t = (en, cn) => (zh ? cn : en),
   rand = () => String(Math.floor(1e6 + Math.random() * 9e6));
-let draft = { seed: rand(), bots: [19, 19, 19, 19] };
+let draft = { seed: rand(), bots: [20, 20, 20, 20] };
 const player = (i) =>
   t(["You", "Rui", "Lin", "Mei"][i], ["你", "阿瑞", "小林", "阿梅"][i]);
 const team = (i) => (i ? t("Rivals", "对方") : t("Us", "我方"));
@@ -143,6 +143,7 @@ const explain = (k) =>
       "A rival has at most two cards left. Contest control, especially on A3.",
       "有对手只剩一两张牌，优先争夺牌权，A3 时更重视牌力。",
     ),
+    learnedLead: t("Both evaluations favor this lead over the original plan. It keeps at least as many independent bombs available for later.", "两种评估都更看好这样领出，预计能保留的独立炸弹也不少于原方案。"),
     Mteamfit: t("This move gave our team a better average finish across three possible deals chosen from recent public plays.", "根据近期公开出牌推测了三种可能的手牌分布，模拟结果显示这手牌能让本方平均成绩更好。"),
     duel: t("From the cards played, I can work out the last opponent’s hand. This move has a winning continuation against the replies I checked.", "根据已出的牌可以推算最后一位对手的手牌。对于推演过的应对方式，这手牌都有获胜路线。"),
     feed: t(
@@ -579,8 +580,8 @@ function head() {
 }
 const difficulty = (i) =>
   t(
-    ["Legacy easy", "Legacy medium", "Easy", "Forecast", "Medium", "Always bomb", "Selective +0.15", "Balanced +0.27", "Patient +0.45", "Always pass", "Stage only", "Spend surplus", "Protect surplus", "Last resort", "Low straights", "Low singles", "Hard (1.1)", "Hard (1.2)", "Hard (1.3)", "Hard"][i],
-    ["旧版简单", "旧版中等", "简单", "预测", "中等", "逢机必炸", "择机 +0.15", "均衡 +0.27", "谨慎 +0.45", "逢机必过", "按阶段", "多炸多用", "多炸少用", "最后关头", "小牌顺子", "先走小单", "困难 (1.1)", "困难 (1.2)", "困难 (1.3)", "困难"][i],
+    ["Legacy easy", "Legacy medium", "Easy", "Forecast", "Medium", "Always bomb", "Selective +0.15", "Balanced +0.27", "Patient +0.45", "Always pass", "Stage only", "Spend surplus", "Protect surplus", "Last resort", "Low straights", "Low singles", "Hard (1.1)", "Hard (1.2)", "Hard (1.3)", "Hard (1.4)", "Hard"][i],
+    ["旧版简单", "旧版中等", "简单", "预测", "中等", "逢机必炸", "择机 +0.15", "均衡 +0.27", "谨慎 +0.45", "逢机必过", "按阶段", "多炸多用", "多炸少用", "最后关头", "小牌顺子", "先走小单", "困难 (1.1)", "困难 (1.2)", "困难 (1.3)", "困难 (1.4)", "困难"][i],
   );
 function home() {
   return (
@@ -617,7 +618,7 @@ function home() {
           '</small></b><select data-bot="' +
           i +
           '">' +
-          [2, 4, 19]
+          [2, 4, 20]
             .map(
               (d) =>
                 '<option value="' +
@@ -1093,7 +1094,7 @@ function historyBox() {
 }
 const moveText = (a) => "<b>" + desc(a) + "</b>　" + names(a.cards);
 function advise(v, events) {
-  const d = G.timing(v, events, 19);
+  const d = G.timing(v, events, 20);
   if (v.phase !== "play" || v.played.length < 60 || d.forecast) return d;
   // Show forecasts on request even when the planner kept its usual move.
   return {...d, forecast:G.learned.predict(v,G.learned.visible(events,v.l))};
